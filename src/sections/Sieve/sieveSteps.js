@@ -28,7 +28,7 @@ export const SIEVE_STEPS = [
     figure: '178',
     label: 'reported nothing, though Gherbal sent them requests',
     caption:
-      'Among the bodies that dropped out, Gherbal had sent 178 of them a total of 1,255 requests. None of these requests show up in what they reported. (Some of the 178 skipped the questionnaire and some reported zero; the Commission’s data doesn’t say which, so they are shown as one group.)',
+      'Among the bodies that dropped out, Gherbal had sent 178 of them a total of 1,255 requests. None of these requests show up in what they reported. (Some of the 178 skipped the questionnaire and some reported zero; the Commission’s data doesn’t say which, so they are shown as one group.) Gherbal also wrote to 38 bodies the Commission has no file for at all. They can’t appear as dots here; see the summary below.',
   },
 ];
 

@@ -25,6 +25,8 @@ export function normalizeDashboardData(raw) {
     bodies: raw.rows.map(normalizeBody),
     askedByOthers: raw.others.map(([name, requests, answered]) => ({ name, requests, answered })),
     logoSprite: raw.sprite, // { cols, rows, size }
+    stats: raw.stats, // totals as published by Gherbal (see the "stats" block of the file)
+    commission: raw.nacc, // the Commission's register-wide figures: { bodies, responded, respondedPct, asOf, ... }
   };
 }
 
