@@ -1,0 +1,129 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Logo } from '../../components/Logo.jsx';
+import { Section } from '../../components/Section.jsx';
+import { ToggleGroup } from '../../components/ToggleGroup.jsx';
+import { useDashboardData } from '../../data/DashboardDataContext.js';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
+import { formatNumber } from '../../utils/format.js';
+import './Gaps.css';
+
+const TAB_OPTIONS = [
+  { value: 'under', label: 'Admitted fewer (56)' },
+  { value: 'none', label: 'Admitted none (178)' },
+  { value: 'nofile', label: 'Not in the register (38)' },
+];
+
+const ROWS_SHOWN = 20;
+const BAR_HEADROOM = 1.3; // the longest bar fills 1/1.3 of the track, leaving room for its label
+const ROW_STAGGER_MS = 40;
+
+/** Shortfall: how many fewer requests a body declared than Gherbal filed (negative = fewer). */
+const declaredMinusFiled = (body) => (body.declaredRequests || 0) - body.filedRequests;
+
+/**
+ * "The widest gaps": the 20 bodies whose declaration falls furthest short of
+ * what Gherbal filed, for each of three groups.
+ *
+ * @param mode          'under' | 'none' | 'nofile' (kept in App so the findings can change it)
+ * @param onModeChange  switches the tab
+ * @param onOpenBody    opens a body's case file
+ */
+export function Gaps({ mode, onModeChange, onOpenBody }) {
+  const data = useDashboardData();
+
+  const rows = useMemo(() => {
+    if (!data) return [];
+    return data.bodies
+      .filter((body) => body.status === mode)
+      .sort((a, b) => declaredMinusFiled(a) - declaredMinusFiled(b))
+      .slice(0, ROWS_SHOWN);
+  }, [data, mode]);
+
+  const barScale = Math.max(...rows.map((body) => Math.max(body.filedRequests, body.declaredRequests || 0))) * BAR_HEADROOM;
+
+  return (
+    <Section
+      id="gaps"
+      title="The widest gaps"
+      subtitle="The twenty bodies whose declaration falls furthest short of what Gherbal filed with them. Click any row for its case file."
+    >
+      <ToggleGroup options={TAB_OPTIONS} value={mode} onChange={onModeChange} />
+
+      <div className="card gaps">
+        <div className="legend">
+          <span>
+            <i style={{ background: 'var(--theirs)' }} />
+            Declared to the Commission
+          </span>
+          <span>
+            <i style={{ background: 'var(--accent)' }} />
+            Filed by Gherbal
+          </span>
+          <span>
+            <b style={{ color: 'var(--silent)' }}>−n</b> shortfall
+          </span>
+        </div>
+
+        <div>
+          {rows.map((body, index) => (
+            // Keyed by tab, so rows replay their entrance when the tab changes
+            <GapRow
+              key={`${mode}-${body.name}`}
+              body={body}
+              mode={mode}
+              index={index}
+              barScale={barScale}
+              onOpen={onOpenBody}
+            />
+          ))}
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+function GapRow({ body, mode, index, barScale, onOpen }) {
+  const reducedMotion = usePrefersReducedMotion();
+  // Bars start at zero width and grow once the row is on screen.
+  const [hasGrown, setHasGrown] = useState(false);
+
+  useEffect(() => {
+    let innerFrame;
+    const outerFrame = requestAnimationFrame(() => {
+      innerFrame = requestAnimationFrame(() => setHasGrown(true));
+    });
+    return () => {
+      cancelAnimationFrame(outerFrame);
+      cancelAnimationFrame(innerFrame);
+    };
+  }, []);
+
+  const declaredWidth = ((body.declaredRequests || 0) / barScale) * 100;
+  const filedWidth = (body.filedRequests / barScale) * 100;
+
+  let declaredLabel;
+  if (mode === 'nofile') declaredLabel = 'no file';
+  else if (body.declaredRequests == null) declaredLabel = 'declared nothing';
+  else declaredLabel = formatNumber(body.declaredRequests);
+
+  return (
+    <button
+      type="button"
+      className="grow"
+      style={{ animationDelay: `${reducedMotion ? 0 : index * ROW_STAGGER_MS}ms` }}
+      onClick={() => onOpen(body)}
+    >
+      <Logo body={body} size={40} />
+      <span className="gname ar">{body.name}</span>
+      <span className="gbars">
+        <span className="gb t" style={{ width: hasGrown ? `${declaredWidth}%` : undefined }}>
+          <em>{declaredLabel}</em>
+        </span>
+        <span className="gb m" style={{ width: hasGrown ? `${filedWidth}%` : undefined }}>
+          <em>{formatNumber(body.filedRequests)} filed</em>
+        </span>
+      </span>
+      <span className="gnum">−{formatNumber(-declaredMinusFiled(body))}</span>
+    </button>
+  );
+}

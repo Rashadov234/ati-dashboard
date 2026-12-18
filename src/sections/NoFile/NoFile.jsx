@@ -1,0 +1,47 @@
+import { useMemo } from 'react';
+import { Logo } from '../../components/Logo.jsx';
+import { Section } from '../../components/Section.jsx';
+import { useDashboardData } from '../../data/DashboardDataContext.js';
+import { formatNumber } from '../../utils/format.js';
+import './NoFile.css';
+
+/**
+ * "Not in the register at all": the 38 bodies the Commission holds no file
+ * for, shown as dashed "ghost" cards, most requests first.
+ *
+ * @param onOpenBody  opens a body's case file
+ */
+export function NoFile({ onOpenBody }) {
+  const data = useDashboardData();
+
+  const bodies = useMemo(
+    () =>
+      data
+        ? data.bodies.filter((body) => body.status === 'nofile').sort((a, b) => b.filedRequests - a.filedRequests)
+        : [],
+    [data],
+  );
+
+  return (
+    <Section
+      id="ghosts"
+      title="Not in the register at all"
+      subtitle="The Commission holds no file for these 38 bodies, under any name — customs, the national lottery and the land registry among them. Gherbal sent them 146 requests. Their absence is a remark on the register itself."
+    >
+      <div className="ghosts">
+        {bodies.map((body) => (
+          <button key={body.name} type="button" className="ghost" onClick={() => onOpenBody(body)}>
+            <Logo body={body} size={40} />
+            <div>
+              <b className="ar">{body.name}</b>
+              <span>
+                {formatNumber(body.filedRequests)} requests · {formatNumber(body.filedAnswered)} answered
+                {body.isAbolished ? ' · abolished' : ''}
+              </span>
+            </div>
+          </button>
+        ))}
+      </div>
+    </Section>
+  );
+}

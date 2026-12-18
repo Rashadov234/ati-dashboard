@@ -1,0 +1,173 @@
+import { useEffect, useRef, useState } from 'react';
+import { Section } from '../../components/Section.jsx';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
+import { formatNumber } from '../../utils/format.js';
+import { SieveAnimation } from './SieveAnimation.js';
+import { LAST_STEP, SIEVE_STEPS } from './sieveSteps.js';
+import './Sieve.css';
+
+const NARROW_WIDTH = 560; // below this, pile labels show only numbers and a legend appears underneath
+
+/** Text colour of each pile's label. */
+const PILE_LABEL_COLORS = {
+  silent: 'var(--silent)',
+  gherbal: 'var(--accent)',
+  others: '#7a68b8',
+};
+
+/**
+ * "The sieve": 1,480 dots, one per body in the Commission's register,
+ * stepped through the register stage by stage.
+ */
+export function Sieve() {
+  const reducedMotion = usePrefersReducedMotion();
+  const canvasRef = useRef(null);
+  const animationRef = useRef(null);
+  const stepListRef = useRef(null);
+  const stepButtonRefs = useRef([]);
+
+  const [step, setStep] = useState(0);
+  const [layout, setLayout] = useState(null); // { meshY, showMesh, piles, width } from the animation
+
+  // Create the animation once, and re-fit it whenever the canvas changes width.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const animation = new SieveAnimation(canvas, { reducedMotion, onLayout: setLayout });
+    animationRef.current = animation;
+
+    animation.resize();
+    animation.dropInFromAbove();
+
+    let lastWidth = 0;
+    const observer = new ResizeObserver(() => {
+      if (canvas.clientWidth === lastWidth) return;
+      lastWidth = canvas.clientWidth;
+      animation.refit();
+    });
+    observer.observe(canvas);
+
+    return () => {
+      observer.disconnect();
+      animation.stop();
+    };
+  }, [reducedMotion]);
+
+  // Show the chosen step, and on phones scroll the step list to it.
+  useEffect(() => {
+    animationRef.current.showStep(step);
+
+    const list = stepListRef.current;
+    const activeButton = stepButtonRefs.current[step];
+    list.scrollTo({ left: activeButton.offsetLeft - list.offsetLeft, behavior: reducedMotion ? 'auto' : 'smooth' });
+  }, [step, reducedMotion]);
+
+  const goToNextStep = () => setStep(step < LAST_STEP ? step + 1 : 0);
+  const goToPreviousStep = () => step > 0 && setStep(step - 1);
+
+  return (
+    <Section
+      id="sieve"
+      title="The sieve: 1,480 bodies in, 108 we can check"
+      subtitle="Each dot is one body subject to the access-to-information law. Step through the Commission's own register and watch who falls through at each stage."
+    >
+      <div className="sv-grid">
+        <div className="svsteps" ref={stepListRef}>
+          {SIEVE_STEPS.map((sieveStep, index) => (
+            <button
+              key={sieveStep.figure}
+              ref={(element) => {
+                stepButtonRefs.current[index] = element;
+              }}
+              type="button"
+              className={['svs', index === step && 'on', index < step && 'done'].filter(Boolean).join(' ')}
+              onClick={() => setStep(index)}
+            >
+              <div>
+                <b>{sieveStep.figure}</b>
+                <span>{sieveStep.label}</span>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        <div className="card svstage">
+          <div className="svbox">
+            <canvas ref={canvasRef} aria-label="Dots, one per body, sorted into piles step by step" />
+            <div className="mesh" style={{ top: layout?.meshY, opacity: layout?.showMesh ? 1 : 0 }}>
+              <span>the sieve</span>
+            </div>
+            <PileLabels layout={layout} />
+          </div>
+          <PileLegend layout={layout} />
+
+          <div className="svfoot">
+            <p>{SIEVE_STEPS[step].caption}</p>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button
+                type="button"
+                className="pill"
+                aria-label="Previous step"
+                onClick={goToPreviousStep}
+                disabled={step === 0}
+                style={{ opacity: step === 0 ? 0.4 : 1 }}
+              >
+                ←
+              </button>
+              <button type="button" className="pill on" onClick={goToNextStep}>
+                {step < LAST_STEP ? 'Next step →' : 'Start over ↺'}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+/** Count (and, on wide screens, a label) above each pile of dots. */
+function PileLabels({ layout }) {
+  if (!layout) return null;
+  const isNarrow = layout.width < NARROW_WIDTH;
+
+  return (
+    <div>
+      {layout.piles.map((pile) => {
+        const x = isNarrow ? pile.x : Math.min(pile.x, layout.width - 150);
+        const maxWidth = isNarrow ? pile.width : Math.max(pile.width, 140);
+
+        return (
+          <div
+            key={pile.key}
+            className="zl"
+            style={{
+              transform: `translate(${x}px,${pile.y}px)`,
+              maxWidth,
+              whiteSpace: 'normal',
+              color: PILE_LABEL_COLORS[pile.key] ?? 'var(--muted)',
+            }}
+          >
+            <b style={{ color: 'inherit' }}>{formatNumber(pile.count)}</b>
+            {isNarrow ? '' : pile.label}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** On narrow screens the pile labels move into this legend under the dots. */
+function PileLegend({ layout }) {
+  const isNarrow = layout && layout.width < NARROW_WIDTH;
+
+  return (
+    <div className="legend">
+      {isNarrow &&
+        layout.piles.map((pile) => (
+          <span key={pile.key}>
+            <i style={{ background: pile.color }} />
+            <b>{formatNumber(pile.count)}</b> {pile.label}
+          </span>
+        ))}
+    </div>
+  );
+}

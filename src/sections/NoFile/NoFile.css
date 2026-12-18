@@ -1,0 +1,9 @@
+.ghosts { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+
+/* Dashed "ghost" card; the greyed logo comes into colour on hover */
+.ghost { border: 1.5px dashed color-mix(in srgb, var(--nofile) 70%, transparent); border-radius: 14px; padding: 12px; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: center; background: var(--surface); color: var(--ink); text-align: start; transition: opacity .4s, transform .4s, border-style .3s; }
+.ghost .lg { filter: grayscale(1); opacity: .6; transition: all .4s; }
+.ghost:hover { border-style: solid; }
+.ghost:hover .lg { filter: none; opacity: 1; }
+.ghost b { display: block; font-size: 12.5px; line-height: 1.35; direction: rtl; text-align: right; }
+.ghost span { font-size: 12px; color: var(--muted); }

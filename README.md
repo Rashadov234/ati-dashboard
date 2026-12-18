@@ -1,0 +1,141 @@
+# What the administrations told the Commission
+
+An interactive data story built on the Gherbal Initiative's access-to-information dashboard
+(<https://elgherbal.org/en/dashboards/ATI>). It sets what Lebanese public bodies declared to the
+National Anti-Corruption Commission against what Gherbal actually filed and got back.
+
+Built with **React 18** and **Vite 5**. No other libraries.
+
+---
+
+## Run it locally (VS Code)
+
+You need **Node.js 18 or newer** (check with `node -v`).
+
+1. Open this folder in VS Code (**File → Open Folder…**).
+2. Open the terminal (**Terminal → New Terminal**) and install the dependencies:
+   ```bash
+   npm install
+   ```
+3. Start the development server:
+   ```bash
+   npm run dev
+   ```
+4. Open the address it prints (usually <http://localhost:5173>). The page reloads as you edit files.
+
+Other commands:
+
+| Command           | What it does                                              |
+| ----------------- | --------------------------------------------------------- |
+| `npm run build`   | Builds the production site into `dist/`                   |
+| `npm run preview` | Serves the built `dist/` folder locally to check it       |
+
+---
+
+## Deploy to Vercel
+
+**Option A — from GitHub (recommended)**
+
+1. Push this folder to a GitHub repository.
+2. On <https://vercel.com/new>, import the repository.
+3. Vercel detects Vite automatically. Keep the defaults:
+   - Framework preset: **Vite**
+   - Build command: `npm run build`
+   - Output directory: `dist`
+4. Click **Deploy**.
+
+**Option B — from your computer**
+
+```bash
+npm install -g vercel
+vercel          # first time: answer the prompts, keep the defaults
+vercel --prod   # publish to production
+```
+
+No environment variables are needed.
+
+---
+
+## Project structure
+
+```
+ati-dashboard/
+├── index.html                 Page shell: title, Cairo font, <div id="root">
+├── package.json               Dependencies and npm scripts
+├── vite.config.js             Vite configuration (React plugin)
+├── public/                    Served as-is at the site root
+│   ├── ati-data.json          All the data (bodies, requests, answers)
+│   └── logos.webp             Every body's logo packed into one image (a sprite)
+└── src/
+    ├── main.jsx               Entry point: loads global styles and mounts <App />
+    ├── App.jsx                The page, top to bottom, and state shared between sections
+    ├── styles/
+    │   └── global.css         Monaqasa theme tokens (colours, light/dark) and shared classes
+    ├── data/
+    │   ├── useAtiData.js      Loads public/ati-data.json
+    │   ├── normalizeData.js   Turns the file's short keys into descriptive names
+    │   ├── DashboardDataContext.js  Makes the data available to every section
+    │   └── constants.js       Status labels and the four request "doors"
+    ├── hooks/
+    │   ├── useCountUp.js      Animated number counting
+    │   ├── useInViewOnce.js   "Has this scrolled into view yet?"
+    │   ├── useElementWidth.js Element width, updated on resize
+    │   └── usePrefersReducedMotion.js
+    ├── utils/
+    │   ├── format.js          Number and percentage formatting
+    │   └── logoSprite.js      Cuts one logo out of logos.webp; initials fallback
+    ├── components/            Pieces used across the page
+    │   ├── Hero.jsx           Header with the headline figures
+    │   ├── ChapterNav.jsx     Sticky chapter bar that follows the scroll
+    │   ├── Section.jsx        Section wrapper: title with accent bar + subtitle
+    │   ├── ToggleGroup.jsx    Row of pill buttons (one selected)
+    │   ├── Logo.jsx           A body's logo square
+    │   ├── Tooltip.jsx        Floating tooltip that follows the mouse
+    │   ├── CaseFile.jsx       Pop-up with one body's full record
+    │   └── Footer.jsx         Source and method notes
+    └── sections/              One folder per section, in page order
+        ├── Sieve/             1,480 dots stepped through the register
+        │   ├── Sieve.jsx            Steps, captions and pile labels
+        │   ├── SieveAnimation.js    Canvas drawing and pile layout (plain JS)
+        │   └── sieveSteps.js        Text of the five steps
+        ├── Findings/          Six findings with the "SIFTED" stamp
+        ├── Envelopes/         324 logo tiles sorted into piles
+        │   └── tileLayout.js        Where each tile goes in each view (pure function)
+        ├── Scale/             Balance scale, answer-rate rings, "the answers don't add up"
+        ├── Letters/           2,857 envelopes posted into mailboxes
+        │   ├── LettersAnimation.js  Canvas drawing (plain JS)
+        │   └── mailboxes.js         Mailbox definitions and letter building
+        ├── Gaps/              The 20 widest gaps per group
+        ├── Ledger/            Searchable, sortable list of all 324 bodies
+        ├── AskedByOthers/     The 95 bodies asked only by others
+        │   └── bodyTypes.js         Kind of body, read from its Arabic name
+        └── NoFile/            The 38 bodies with no file at the Commission
+```
+
+### How it fits together
+
+- **Data** is loaded once in `App.jsx` and shared through `DashboardDataContext`. Sections read it
+  with `useDashboardData()`; it is `null` until the file has loaded.
+- **Each section** is a folder with its component and its own CSS. Global tokens such as
+  `--accent` and `--navy` come from `src/styles/global.css`.
+- **The two canvas animations** (the sieve and the letters) are plain JavaScript classes. The React
+  component creates the class, tells it what to show, and renders the HTML around it (buttons,
+  labels, counters). The class only draws.
+- **Shared state** lives in `App.jsx`: the "324 envelopes" view and the "widest gaps" tab (because
+  the six findings can switch them), and the open case file (because four sections can open it).
+
+### Updating the data
+
+Replace `public/ati-data.json` with a new export in the same format. The short keys are documented
+at the top of `src/data/normalizeData.js`. If bodies are added, `public/logos.webp` needs the new
+logos, at the positions given by each body's `l` (logo index).
+
+Some figures are written into the text (for example "178 bodies got 1,255 of our requests" in
+`Hero.jsx`, the five steps in `sieveSteps.js`, and the totals at the top of `Scale.jsx`). Update
+those too if the data changes.
+
+---
+
+**Source.** National Anti-Corruption Commission, access-to-information dashboard
+(nacc.gov.lb/ati-dashboard), 2025, register read 30 September 2026; Gherbal Initiative request
+records.

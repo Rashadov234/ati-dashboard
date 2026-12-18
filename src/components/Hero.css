@@ -1,0 +1,16 @@
+/* Monaqasa page header: navy strip on top, washed background */
+.hero { background: var(--wash); border-top: 28px solid var(--navy); border-bottom: .8px solid var(--line); box-shadow: var(--nav); padding: 28px 0 32px; }
+.eyebrow { color: var(--accent); font-weight: 600; font-size: 13.5px; margin: 0 0 6px; }
+.hero h1 { font-size: clamp(30px, 4.4vw, 48px); line-height: 1.1; color: var(--ink); max-width: 22ch; }
+.hero .lede { color: var(--body); max-width: 62ch; margin: 12px 0 0; font-size: 16.5px; }
+
+.hgrid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+@media (max-width: 900px) { .hgrid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Headline figure cards with a coloured strip on top */
+.figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.fig { position: relative; overflow: hidden; background: var(--surface); border: .8px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 14px 18px 12px; text-align: start; color: var(--ink); transition: box-shadow .2s; }
+.fig::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--s), transparent); }
+.fig:hover { box-shadow: var(--glow); }
+.fig b { display: block; font-size: 30px; font-weight: 800; line-height: 1.2; }
+.fig span { font-size: 12.5px; color: var(--muted); }

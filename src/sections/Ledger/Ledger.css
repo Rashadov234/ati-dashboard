@@ -1,0 +1,18 @@
+/* Search box and sort menu */
+.ltools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.ltools input, .ltools select { font: inherit; font-size: 16px; min-height: 44px; border: .8px solid var(--line-strong); border-radius: 10px; padding: 8px 12px; background: var(--surface); color: var(--ink); }
+.ltools input { flex: 1 1 220px; }
+
+/* Scrollable list of bodies */
+.ledger { max-height: 640px; overflow: auto; padding: 4px 8px; }
+.lrow { display: grid; grid-template-columns: 36px minmax(0, 1fr) 70px 70px 150px; gap: 10px; align-items: center; padding: 8px 6px; border-bottom: .8px solid var(--line); width: 100%; background: none; border-inline: 0; border-top: 0; color: var(--ink); text-align: start; border-radius: 8px; }
+.lrow:hover { background: var(--tint); }
+.lrow .lg { width: 36px; height: 36px; }
+.lrow .n { font-weight: 800; text-align: end; font-variant-numeric: tabular-nums; }
+.lrow .n small { display: block; font-weight: 600; font-size: 11px; color: var(--muted); }
+.lhead { font-size: 12px; font-weight: 700; color: var(--muted); border-bottom: .8px solid var(--line-strong); position: sticky; top: 0; background: var(--surface); z-index: 1; }
+
+@media (max-width: 560px) {
+  .lrow { grid-template-columns: 36px minmax(0, 1fr) 56px 56px; }
+  .lrow .ck { display: none; }
+}

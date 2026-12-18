@@ -1,0 +1,8 @@
+.mail { padding: 16px; }
+.mail canvas { width: 100%; height: 380px; display: block; }
+
+/* Mailbox counters under the canvas */
+.boxes { display: grid; gap: 10px; margin-top: 10px; }
+.bx { border-radius: 12px; background: var(--tint); border: .8px solid var(--line); padding: 8px 12px; }
+.bx b { font-size: 22px; font-weight: 800; display: block; line-height: 1.2; }
+.bx span { font-size: 13px; color: var(--muted); }

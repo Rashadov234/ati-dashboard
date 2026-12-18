@@ -1,0 +1,30 @@
+.scale-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 860px) { .scale-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Balance scale */
+.scale { padding: 18px; }
+.scale svg { width: 100%; height: auto; display: block; overflow: visible; }
+.beam { transition: transform 1s cubic-bezier(.3, 1.4, .5, 1); transform-origin: 300px 70px; }
+.pan { transition: transform 1s cubic-bezier(.3, 1.4, .5, 1); }
+
+/* Answer-rate rings */
+.rates { padding: 18px; display: grid; gap: 14px; align-content: start; }
+.rate { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: center; }
+.ring { width: 84px; height: 84px; }
+.ring circle { fill: none; stroke-width: 9; }
+.ring .bg { stroke: var(--line); }
+.ring .fg { stroke-linecap: round; transition: stroke-dashoffset 1.2s cubic-bezier(.4, 0, .2, 1); transform: rotate(-90deg); transform-origin: 50% 50%; }
+.ring text { font: 800 19px Cairo, sans-serif; fill: var(--ink); }
+.rate b { display: block; font-weight: 800; }
+.rate span { color: var(--muted); font-size: 14px; }
+
+/* "The answers don't add up" */
+.arith { margin-top: 16px; padding: 18px; }
+.stack { display: flex; height: 44px; border-radius: 8px; overflow: hidden; gap: 2px; background: var(--surface); }
+.stack div { height: 100%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 13.5px; white-space: nowrap; transition: width 1s cubic-bezier(.4, 0, .2, 1); width: 0; overflow: hidden; }
+.arow { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: center; margin: 10px 0; }
+.arow > span { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+@media (max-width: 560px) { .arow { grid-template-columns: minmax(0, 1fr); } }
+.over { background: repeating-linear-gradient(135deg, var(--silent) 0 6px, #d77a7a 6px 12px) !important; }
+.verdict { margin-top: 12px; font-weight: 700; color: var(--silent); opacity: 0; transform: translateY(6px); transition: all .5s .9s; }
+.arith.go .verdict { opacity: 1; transform: none; }
