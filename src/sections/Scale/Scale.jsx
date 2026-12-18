@@ -12,12 +12,12 @@ const SCALE_MODES = {
   requests: {
     declared: 2354,
     gherbal: 1456,
-    note: 'They say they received 2,354 requests; Gherbal alone filed 1,456 of them — 62% of everything they admit.',
+    note: 'They say they received 2,354 requests in total. Gherbal alone sent them 1,456 — so 62% of all the requests they report came from Gherbal.',
   },
   answers: {
     declared: 2095,
     gherbal: 883,
-    note: 'They say they answered 2,095. Gherbal got answers to 883 of its 1,456 — the scale tips harder.',
+    note: 'They say they answered 2,095 requests. Yet Gherbal got answers to only 883 of the 1,456 it sent — so the gap grows wider.',
   },
 };
 
@@ -63,14 +63,14 @@ export function Scale() {
     <Section
       id="scale"
       sectionRef={sectionRef}
-      title="Weigh their word against our record"
-      subtitle="The 108 bodies that declared a number, and that Gherbal filed with. Same list of names on both pans."
+      title="What they say vs. what we recorded"
+      subtitle="The 108 bodies that gave the Commission a number and that Gherbal also sent requests to. Both sides of the scale cover exactly the same bodies."
     >
       <ToggleGroup options={MODE_OPTIONS} value={mode} onChange={changeMode} />
 
       <div className="scale-grid">
         <div className="card scale">
-          <svg viewBox="0 0 600 330" role="img" aria-label="Balance scale comparing declared and Gherbal figures">
+          <svg viewBox="0 0 600 330" role="img" aria-label="Balance scale comparing what the bodies reported with Gherbal’s records">
             {/* Stand */}
             <rect x="292" y="70" width="16" height="230" rx="6" fill="var(--line-strong)" />
             <rect x="220" y="296" width="160" height="16" rx="8" fill="var(--navy)" />
@@ -123,8 +123,8 @@ export function Scale() {
             label="61%"
             color="var(--accent)"
             dashOffset={ringOffset(GHERBAL_ANSWER_RATE)}
-            title="Gherbal was answered"
-            detail="883 of 1,456 requests, in whole or in part"
+            title="Gherbal actually got answers"
+            detail="883 of 1,456 requests, fully or partly answered"
           />
         </div>
       </div>

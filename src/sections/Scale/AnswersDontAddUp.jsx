@@ -14,16 +14,16 @@ const ROWS = [
     label: 'Answers they claim (2,095)',
     segments: [
       { value: 883, text: '883 to Gherbal', style: { background: 'var(--accent)' } },
-      { value: 1212, text: '1,212 more than Gherbal got', style: { background: 'var(--theirs)' } },
+      { value: 1212, text: '1,212 to everyone else', style: { background: 'var(--theirs)' } },
     ],
   },
   {
-    label: 'Requests left for every other asker',
+    label: 'Requests from everyone else',
     transparentTrack: true,
     segments: [
       // Invisible spacer so this row lines up under the 1,212 segment above
       { value: 883, text: '', style: { background: 'transparent' }, hidden: true },
-      { value: 898, text: '898 requests (2,354 declared − 1,456 from Gherbal)', style: { background: 'var(--purple)' } },
+      { value: 898, text: '898 requests (2,354 reported − 1,456 from Gherbal)', style: { background: 'var(--purple)' } },
       { value: 314, text: '+314', className: 'over', title: 'Claimed answers beyond every other request' },
     ],
   },
@@ -58,8 +58,9 @@ export function AnswersDontAddUp() {
       ))}
 
       <p className="verdict">
-        The claimed answers beyond Gherbal’s 883 come to 1,212 — 314 more than every other request these bodies declared put
-        together. Did they answer the same request more than once?
+        Take away Gherbal’s 883 answers and these bodies still claim 1,212 answers to other people. But by their own count, other
+        people sent them only 898 requests. That is 314 more answers than there were requests to answer. The numbers cannot
+        both be right.
       </p>
     </div>
   );

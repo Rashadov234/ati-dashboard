@@ -14,41 +14,41 @@ import './Findings.css';
 const FINDINGS = [
   {
     figure: '178',
-    text: 'bodies received 1,255 Gherbal requests between them and declared none to the Commission.',
+    text: 'bodies received 1,255 requests from Gherbal between them, and reported none of them to the Commission.',
     linkText: 'See the envelopes →',
     target: 'envelopes',
     envelopeMode: 'said',
   },
   {
     figure: '156',
-    text: 'requests went to Alfa (MIC 1), which declared nothing — the widest denial on the board.',
+    text: 'requests went to Alfa (MIC 1), which reported nothing — the most of any body that stayed silent.',
     linkText: 'See the gaps →',
     target: 'gaps',
     gapMode: 'none',
   },
   {
     figure: '18 vs 118',
-    text: 'Ogero admitted 18 requests; Gherbal alone filed 118 — the widest gap among bodies that declared at all.',
+    text: 'Ogero reported 18 requests, but Gherbal alone sent it 118 — the biggest gap among bodies that reported any number.',
     linkText: 'See the gaps →',
     target: 'gaps',
     gapMode: 'under',
   },
   {
     figure: '89% vs 61%',
-    text: 'The answer rate these bodies claim, against the rate Gherbal actually got from the same bodies.',
+    text: 'These bodies say they answered 89% of requests. From the very same bodies, Gherbal got answers to only 61%.',
     linkText: 'Tip the scale →',
     target: 'scale',
   },
   {
     figure: '40',
-    text: 'bodies declared more than we sent — the difference is journalists, researchers and individuals.',
+    text: 'bodies reported more requests than we sent — the extra most likely came from journalists, researchers and citizens.',
     linkText: 'Split the 108 →',
     target: 'envelopes',
     envelopeMode: 'split',
   },
   {
     figure: '12',
-    text: "bodies whose figures match Gherbal's exactly. Twelve, out of 324.",
+    text: "bodies whose numbers match Gherbal's exactly — just 12 of the 108 that reported a number.",
     linkText: 'Split the 108 →',
     target: 'envelopes',
     envelopeMode: 'split',
@@ -63,7 +63,7 @@ const STAMP_DURATION_MS = 500; // wait for the stamp before scrolling away
  */
 export function Findings({ onEnvelopeModeChange, onGapModeChange }) {
   return (
-    <Section id="findings" title="Six findings, sifted" subtitle="Tap a finding to stamp it and jump to the evidence.">
+    <Section id="findings" title="Six key findings" subtitle="The main results in brief. Tap any card to jump to the evidence behind it.">
       <div className="finds">
         {FINDINGS.map((finding) => (
           <FindingCard

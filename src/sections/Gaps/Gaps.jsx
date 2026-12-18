@@ -8,9 +8,9 @@ import { formatNumber } from '../../utils/format.js';
 import './Gaps.css';
 
 const TAB_OPTIONS = [
-  { value: 'under', label: 'Admitted fewer (56)' },
-  { value: 'none', label: 'Admitted none (178)' },
-  { value: 'nofile', label: 'Not in the register (38)' },
+  { value: 'under', label: 'Reported fewer (56)' },
+  { value: 'none', label: 'Reported nothing (178)' },
+  { value: 'nofile', label: 'No file at the Commission (38)' },
 ];
 
 const ROWS_SHOWN = 20;
@@ -44,8 +44,8 @@ export function Gaps({ mode, onModeChange, onOpenBody }) {
   return (
     <Section
       id="gaps"
-      title="The widest gaps"
-      subtitle="The twenty bodies whose declaration falls furthest short of what Gherbal filed with them. Click any row for its case file."
+      title="The biggest gaps"
+      subtitle="The 20 bodies in each group whose reported number falls furthest below the number of requests Gherbal sent them. Click any row for full details."
     >
       <ToggleGroup options={TAB_OPTIONS} value={mode} onChange={onModeChange} />
 
@@ -53,14 +53,14 @@ export function Gaps({ mode, onModeChange, onOpenBody }) {
         <div className="legend">
           <span>
             <i style={{ background: 'var(--theirs)' }} />
-            Declared to the Commission
+            Reported to the Commission
           </span>
           <span>
             <i style={{ background: 'var(--accent)' }} />
-            Filed by Gherbal
+            Sent by Gherbal
           </span>
           <span>
-            <b style={{ color: 'var(--silent)' }}>−n</b> shortfall
+            <b style={{ color: 'var(--silent)' }}>−n</b> requests missing from their report
           </span>
         </div>
 
@@ -103,7 +103,7 @@ function GapRow({ body, mode, index, barScale, onOpen }) {
 
   let declaredLabel;
   if (mode === 'nofile') declaredLabel = 'no file';
-  else if (body.declaredRequests == null) declaredLabel = 'declared nothing';
+  else if (body.declaredRequests == null) declaredLabel = 'reported nothing';
   else declaredLabel = formatNumber(body.declaredRequests);
 
   return (
@@ -120,7 +120,7 @@ function GapRow({ body, mode, index, barScale, onOpen }) {
           <em>{declaredLabel}</em>
         </span>
         <span className="gb m" style={{ width: hasGrown ? `${filedWidth}%` : undefined }}>
-          <em>{formatNumber(body.filedRequests)} filed</em>
+          <em>{formatNumber(body.filedRequests)} sent</em>
         </span>
       </span>
       <span className="gnum">−{formatNumber(-declaredMinusFiled(body))}</span>

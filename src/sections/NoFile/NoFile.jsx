@@ -25,8 +25,8 @@ export function NoFile({ onOpenBody }) {
   return (
     <Section
       id="ghosts"
-      title="Not in the register at all"
-      subtitle="The Commission holds no file for these 38 bodies, under any name — customs, the national lottery and the land registry among them. Gherbal sent them 146 requests. Their absence is a remark on the register itself."
+      title="No file at the Commission"
+      subtitle="The Commission has no record of these 38 bodies under any name, so they cannot be compared. They include customs, the national lottery and the land registry. Gherbal sent them 146 requests. Their absence shows gaps in the Commission’s own list."
     >
       <div className="ghosts">
         {bodies.map((body) => (

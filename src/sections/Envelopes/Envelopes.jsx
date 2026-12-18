@@ -11,8 +11,8 @@ import './Envelopes.css';
 
 const VIEW_OPTIONS = [
   { value: 'all', label: 'All 324 together' },
-  { value: 'said', label: 'Sort by what they declared' },
-  { value: 'split', label: 'Split the 108 that declared' },
+  { value: 'said', label: 'Sort by what they reported' },
+  { value: 'split', label: 'Split the 108 that gave a number' },
 ];
 
 /**
@@ -44,8 +44,8 @@ export function Envelopes({ mode, onModeChange, onOpenBody, loadFailed }) {
   return (
     <Section
       id="envelopes"
-      title="324 envelopes, three piles"
-      subtitle="Each tile is a body Gherbal filed at least one request with. Sort them by what they told the Commission, then split the ones that gave a number. Hover for a name; click to open its case file."
+      title="The 324 bodies we sent requests to"
+      subtitle="Each tile is a public body Gherbal sent at least one request to. Sort them by what they told the Commission, then split up the ones that gave a number. Hover over a tile to see its name; click it for full details."
     >
       <ToggleGroup options={VIEW_OPTIONS} value={mode} onChange={onModeChange} />
 
@@ -72,8 +72,8 @@ export function Envelopes({ mode, onModeChange, onOpenBody, loadFailed }) {
       </div>
 
       <p className="note">
-        The Commission keeps one file per ministry where Gherbal keeps separate directorates; 383 Gherbal records fold into
-        these 324 bodies.
+        The Commission counts each ministry as one body, while Gherbal keeps a separate record for each department inside it. To
+        compare like with like, Gherbal's 383 records are grouped into these 324 bodies.
       </p>
     </Section>
   );
@@ -89,7 +89,7 @@ function BodyTile({ body, position, tileSize, sprite, onOpen }) {
     <>
       <b className="ar">{body.name}</b>
       <br />
-      Declared: {declaredText} · Filed by Gherbal: {formatNumber(body.filedRequests)}
+      Reported to the Commission: {declaredText} · Sent by Gherbal: {formatNumber(body.filedRequests)}
     </>
   );
 

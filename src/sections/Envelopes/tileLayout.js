@@ -7,17 +7,17 @@ import { DECLARED_STATUSES } from '../../data/constants.js';
 export const ENVELOPE_VIEWS = {
   all: [{ key: 'all', label: 'All 324 bodies Gherbal wrote to', color: 'var(--accent)', includes: () => true }],
   said: [
-    { key: 'declared', label: 'Declared a number', color: 'var(--accent)', includes: (b) => DECLARED_STATUSES.includes(b.status) },
-    { key: 'nothing', label: 'Declared nothing', color: 'var(--silent)', includes: (b) => b.status === 'none' },
-    { key: 'nofile', label: 'No file', color: 'var(--nofile)', includes: (b) => b.status === 'nofile' },
+    { key: 'declared', label: 'Gave a number', color: 'var(--accent)', includes: (b) => DECLARED_STATUSES.includes(b.status) },
+    { key: 'nothing', label: 'Reported nothing', color: 'var(--silent)', includes: (b) => b.status === 'none' },
+    { key: 'nofile', label: 'No file at the Commission', color: 'var(--nofile)', includes: (b) => b.status === 'nofile' },
   ],
   split: [
-    { key: 'under', label: 'Declared fewer than we filed', color: 'var(--silent)', includes: (b) => b.status === 'under' },
-    { key: 'over', label: 'Declared more', color: 'var(--purple)', includes: (b) => b.status === 'over' },
-    { key: 'agree', label: 'Match', color: 'var(--green)', includes: (b) => b.status === 'agree' },
+    { key: 'under', label: 'Reported fewer than we sent', color: 'var(--silent)', includes: (b) => b.status === 'under' },
+    { key: 'over', label: 'Reported more than we sent', color: 'var(--purple)', includes: (b) => b.status === 'over' },
+    { key: 'agree', label: 'Numbers match', color: 'var(--green)', includes: (b) => b.status === 'agree' },
     {
       key: 'rest',
-      label: 'Declared nothing / no file',
+      label: 'Reported nothing / no file',
       color: 'var(--faint)',
       includes: (b) => b.status === 'none' || b.status === 'nofile',
     },

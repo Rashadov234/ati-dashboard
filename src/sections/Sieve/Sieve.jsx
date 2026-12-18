@@ -67,8 +67,8 @@ export function Sieve() {
   return (
     <Section
       id="sieve"
-      title="The sieve: 1,480 bodies in, 108 we can check"
-      subtitle="Each dot is one body subject to the access-to-information law. Step through the Commission's own register and watch who falls through at each stage."
+      title="From 1,480 bodies down to the 108 we can check"
+      subtitle="Each dot is one public body that must follow the access-to-information law. Step through the Commission's own list and see how many drop out at each stage."
     >
       <div className="sv-grid">
         <div className="svsteps" ref={stepListRef}>

@@ -3,13 +3,13 @@ import './ChapterNav.css';
 
 /** Sections listed in the sticky chapter bar, in page order. */
 const CHAPTERS = [
-  { id: 'sieve', label: 'The sieve' },
-  { id: 'findings', label: 'Six findings' },
-  { id: 'envelopes', label: '324 envelopes' },
-  { id: 'scale', label: 'The scale' },
-  { id: 'letters', label: '2,857 letters' },
-  { id: 'gaps', label: 'Widest gaps' },
-  { id: 'ledger', label: 'The ledger' },
+  { id: 'sieve', label: 'Who drops out' },
+  { id: 'findings', label: 'Key findings' },
+  { id: 'envelopes', label: '324 bodies' },
+  { id: 'scale', label: 'Said vs. recorded' },
+  { id: 'letters', label: '2,857 requests' },
+  { id: 'gaps', label: 'Biggest gaps' },
+  { id: 'ledger', label: 'All bodies' },
   { id: 'others', label: 'Asked by others' },
   { id: 'ghosts', label: 'No file' },
 ];

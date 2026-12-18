@@ -8,16 +8,16 @@ import { REQUEST_DOORS, hasDeclaredANumber } from '../../data/constants.js';
  */
 export const MAILBOXES = {
   post: [
-    { key: 'declared', label: 'To bodies that declared a number', color: '#0c9fc1' },
-    { key: 'silent', label: 'To bodies that declared nothing', color: '#c25b5b' },
-    { key: 'nofile', label: 'To bodies with no file', color: '#e0a030' },
+    { key: 'declared', label: 'To bodies that gave a number', color: '#0c9fc1' },
+    { key: 'silent', label: 'To bodies that reported nothing', color: '#c25b5b' },
+    { key: 'nofile', label: 'To bodies with no file at the Commission', color: '#e0a030' },
   ],
   door: REQUEST_DOORS.map(({ key, label, color }) => ({ key, label, color })),
 };
 
 export const VIEW_NOTES = {
-  post: '1,401 of 2,857 requests — 49% of everything Gherbal filed — went to bodies that told the Commission nothing, or that have no file. None of them appear in the Commission’s figures.',
-  door: 'Nearly half of Gherbal’s requests were tender requests filed through Monaqasa; every one is an information request under the same law, and had to be declared.',
+  post: '1,401 of 2,857 requests — 49% of everything Gherbal sent — went to bodies that told the Commission nothing, or that the Commission has no file for. None of these requests appear in the Commission’s figures.',
+  door: 'Gherbal sends requests four ways: a yearly round of requests to public bodies, a hotline where citizens ask for help, issue-based campaigns, and requests for public tender documents through its Monaqasa platform. Nearly half were tender requests. All four are information requests under the same law, so all of them should have been reported.',
 };
 
 /** One letter per Gherbal request, in random order so the boxes fill evenly. */

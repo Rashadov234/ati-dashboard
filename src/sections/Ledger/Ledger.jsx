@@ -9,21 +9,21 @@ import './Ledger.css';
 
 const FILTER_OPTIONS = [
   { value: 'all', label: 'All' },
-  { value: 'none', label: 'Declared nothing' },
-  { value: 'under', label: 'Declared fewer' },
-  { value: 'over', label: 'Declared more' },
-  { value: 'agree', label: 'Match' },
-  { value: 'nofile', label: 'No file' },
+  { value: 'none', label: 'Reported nothing' },
+  { value: 'under', label: 'Reported fewer' },
+  { value: 'over', label: 'Reported more' },
+  { value: 'agree', label: 'Numbers match' },
+  { value: 'nofile', label: 'No file at the Commission' },
 ];
 
 /** Sort options: each maps a body to a number, sorted from smallest to largest. */
 const SORT_OPTIONS = [
-  { value: 'filed', label: 'Most filed by Gherbal', sortKey: (body) => -body.filedRequests },
-  { value: 'gap', label: 'Widest shortfall', sortKey: (body) => (body.declaredRequests || 0) - body.filedRequests },
-  { value: 'declared', label: 'Most declared', sortKey: (body) => -(body.declaredRequests || 0) },
+  { value: 'filed', label: 'Most requests from Gherbal', sortKey: (body) => -body.filedRequests },
+  { value: 'gap', label: 'Most requests missing', sortKey: (body) => (body.declaredRequests || 0) - body.filedRequests },
+  { value: 'declared', label: 'Most requests reported', sortKey: (body) => -(body.declaredRequests || 0) },
   {
     value: 'rate',
-    label: 'Lowest answer rate to Gherbal',
+    label: 'Answered fewest of Gherbal’s requests (%)',
     sortKey: (body) => (body.filedRequests ? body.filedAnswered / body.filedRequests : 1),
   },
 ];
@@ -61,8 +61,8 @@ export function Ledger({ onOpenBody }) {
   return (
     <Section
       id="ledger"
-      title="The full ledger — 324 bodies"
-      subtitle="Every body Gherbal wrote to: what it declared, what it left blank, and which has no file at all. Click a body to open its case file."
+      title="All 324 bodies, one by one"
+      subtitle="Every body Gherbal sent requests to: what it reported to the Commission, and what Gherbal sent it. Search, filter or sort, and click any body for full details."
     >
       <div className="ltools">
         <input
@@ -89,8 +89,8 @@ export function Ledger({ onOpenBody }) {
             <div className="lrow lhead">
               <span />
               <span>Body</span>
-              <span className="n">Declared</span>
-              <span className="n">Filed</span>
+              <span className="n">Reported</span>
+              <span className="n">Sent by Gherbal</span>
               <span className="ck">Status</span>
             </div>
             {rows.map((body) => (
@@ -108,7 +108,7 @@ export function Ledger({ onOpenBody }) {
 function LedgerRow({ body, onOpen }) {
   let declared;
   if (body.status === 'nofile') declared = '—';
-  else if (body.declaredRequests == null) declared = <span style={{ color: 'var(--silent)' }}>blank</span>;
+  else if (body.declaredRequests == null) declared = <span style={{ color: 'var(--silent)' }}>nothing</span>;
   else declared = formatNumber(body.declaredRequests);
 
   return (
@@ -119,11 +119,11 @@ function LedgerRow({ body, onOpen }) {
       </span>
       <span className="n">
         {declared}
-        {body.declaredAnswered != null && <small>{formatNumber(body.declaredAnswered)} ans.</small>}
+        {body.declaredAnswered != null && <small>{formatNumber(body.declaredAnswered)} answered</small>}
       </span>
       <span className="n">
         {formatNumber(body.filedRequests)}
-        <small>{formatNumber(body.filedAnswered)} ans.</small>
+        <small>{formatNumber(body.filedAnswered)} answered</small>
       </span>
       <span className="ck">
         <span className={`chip c-${body.status}`}>{STATUS_LABELS[body.status]}</span>

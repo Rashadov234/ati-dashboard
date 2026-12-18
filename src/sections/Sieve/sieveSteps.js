@@ -5,30 +5,30 @@
 export const SIEVE_STEPS = [
   {
     figure: '1,480',
-    label: 'bodies are subject to the law',
-    caption: 'Every body the access-to-information law applies to: 1,480 in the Commission’s register.',
+    label: 'public bodies must follow the law',
+    caption: 'The Commission’s list holds 1,480 public bodies that must answer information requests under the access-to-information law.',
   },
   {
     figure: '984',
     label: "filled in the Commission's questionnaire",
-    caption: '496 bodies never filled in the Commission’s questionnaire, so they drop out. 984 remain — 67%.',
+    caption: '496 bodies never filled in the Commission’s questionnaire, so they drop out. 984 remain — about two in three.',
   },
   {
     figure: '203',
-    label: 'declared receiving at least one request',
-    caption: '781 filled it in but declared not a single request received. Only 203 say anyone asked them anything.',
+    label: 'said they received at least one request',
+    caption: '781 filled it in but reported receiving no requests at all. Only 203 say anyone asked them for information.',
   },
   {
     figure: '108 + 95',
-    label: 'who asked them: Gherbal, or only others',
+    label: 'were asked by Gherbal, or only by others',
     caption:
-      'Of those 203, Gherbal had filed requests with 108 — the only bodies where both sides have a number. The other 95 were asked only by journalists, researchers and individuals.',
+      'Of those 203, Gherbal had sent requests to 108. These are the only bodies where we can compare their number with ours. The other 95 were asked only by other people, such as journalists, researchers and ordinary citizens.',
   },
   {
     figure: '178',
-    label: 'fell through though Gherbal had written to them',
+    label: 'reported nothing, though Gherbal sent them requests',
     caption:
-      'But Gherbal had written to 178 of the bodies that fell through, sending them 1,255 requests between them. None of it appears in what they declared. (The register doesn’t show which of the two piles each sits in, so they are lifted out of both.)',
+      'Among the bodies that dropped out, Gherbal had sent 178 of them a total of 1,255 requests. None of these requests show up in what they reported. (Some of the 178 skipped the questionnaire and some reported zero; the Commission’s data doesn’t say which, so they are shown as one group.)',
   },
 ];
 

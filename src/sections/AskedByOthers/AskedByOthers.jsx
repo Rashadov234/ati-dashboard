@@ -58,8 +58,8 @@ export function AskedByOthers() {
   return (
     <Section
       id="others"
-      title="Declared to the Commission, never asked by us"
-      subtitle="95 bodies told the Commission they received 1,412 requests — from journalists, researchers, individuals and associations, Gherbal among none of them. Choose a kind of body to see who was asked, and how much."
+      title="Asked by others, never by us"
+      subtitle="95 bodies told the Commission they received 1,412 requests, none of them from Gherbal — so they came from others, such as journalists, researchers, citizens and associations. We have no numbers of our own to compare, so these are shown as reported. Choose a type of body to see who was asked, and how often."
     >
       <div className="otop">
         <div className="card ostat">
@@ -68,7 +68,7 @@ export function AskedByOthers() {
         </div>
         <div className="card ostat">
           <b>70 of 95</b>
-          <span>are municipalities, together declaring only 282 requests</span>
+          <span>are municipalities, together reporting only 282 requests</span>
         </div>
         <div className="card ostat">
           <b>{data ? `${fullyAnsweredCount} of ${bodies.length}` : '87 of 95'}</b>
@@ -77,7 +77,7 @@ export function AskedByOthers() {
       </div>
 
       <div className="card obox">
-        <h3 style={{ fontSize: 17, marginBottom: 10 }}>Pick a kind of body</h3>
+        <h3 style={{ fontSize: 17, marginBottom: 10 }}>Pick a type of body</h3>
 
         {data && (
           <>
@@ -136,12 +136,12 @@ function ShareBar({ typeTotals, totalRequests, selectedType, onToggle }) {
 
   const caption =
     selectedType === 'all'
-      ? `All ${formatNumber(totalRequests)} requests, split by kind of body. Tap a segment or a button above.`
+      ? `All ${formatNumber(totalRequests)} requests, split by type of body. Tap a segment or a button above.`
       : `${selected.label}: ${formatNumber(selected.requests)} of ${formatNumber(totalRequests)} requests — ${percent(selected.requests, totalRequests)}%.`;
 
   return (
     <>
-      <div className="oshare" aria-label="Share of the 1,412 requests by kind of body">
+      <div className="oshare" aria-label="Share of the 1,412 requests by type of body">
         {typeTotals.map((type) => {
           const share = type.requests / totalRequests;
           let text = '';

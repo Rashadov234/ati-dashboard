@@ -11,8 +11,8 @@ import { MAILBOXES, VIEW_NOTES, buildLetters, countLettersPerBox } from './mailb
 import './Letters.css';
 
 const VIEW_OPTIONS = [
-  { value: 'post', label: 'Post them by what the body declared' },
-  { value: 'door', label: 'Sort by the door they used' },
+  { value: 'post', label: 'Sort by what the body reported' },
+  { value: 'door', label: 'Sort by how the request was sent' },
 ];
 
 /**
@@ -72,8 +72,8 @@ export function Letters() {
     <Section
       id="letters"
       sectionRef={sectionRef}
-      title="Post all 2,857 letters"
-      subtitle="Every request Gherbal filed, one envelope each. Send them to the body that received them — then sort them by the door they went through."
+      title="Where our 2,857 requests went"
+      subtitle="Every request Gherbal sent, one envelope each. First see what the receiving body told the Commission about them, then see how each request was sent."
     >
       <ToggleGroup options={VIEW_OPTIONS} value={view} onChange={setView} />
 

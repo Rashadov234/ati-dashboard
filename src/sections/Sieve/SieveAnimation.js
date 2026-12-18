@@ -205,7 +205,7 @@ export class SieveAnimation {
         key: 'stillIn',
         count: this.dots.filter((dot) => this.isStillIn(dot)).length,
         color: COLORS.stillIn,
-        label: step === 0 ? 'subject to the law' : 'still in the sieve',
+        label: step === 0 ? 'must follow the law' : 'still counted',
       });
     } else {
       topPiles.push(
@@ -231,11 +231,11 @@ export class SieveAnimation {
         key: 'filledNone',
         count: step === 4 ? filledNoneCount - SILENT_FROM_FILLED_NONE : filledNoneCount,
         color: COLORS.filledNone,
-        label: 'filled it, declared no requests',
+        label: 'filled it in, reported no requests',
       });
     }
     if (step === 4) {
-      bottomPiles.push({ key: 'silent', count: SILENT_TOTAL, color: COLORS.silent, label: 'we wrote to' });
+      bottomPiles.push({ key: 'silent', count: SILENT_TOTAL, color: COLORS.silent, label: 'silent, though we wrote' });
     }
 
     const topColumns = splitIntoColumns(topPiles, this.width, PILE_GAP * 2);

@@ -75,25 +75,25 @@ function CaseFileContent({ body, closeButton, onClose }) {
       <div className="pst">
         <div>
           <b style={{ color: 'var(--theirs)' }}>
-            {body.status === 'nofile' ? 'No file' : body.declaredRequests == null ? 'Blank' : formatNumber(body.declaredRequests)}
+            {body.status === 'nofile' ? 'No file' : body.declaredRequests == null ? 'Nothing' : formatNumber(body.declaredRequests)}
           </b>
           <span>
-            Requests declared to the Commission
-            {declaredAnswerRate != null && ` · says ${declaredAnswerRate}% answered`}
+            Requests reported to the Commission
+            {declaredAnswerRate != null && ` · says it answered ${declaredAnswerRate}%`}
           </span>
         </div>
         <div>
           <b style={{ color: 'var(--accent)' }}>{formatNumber(body.filedRequests)}</b>
           <span>
-            Requests filed by Gherbal · {gherbalAnswerRate}% answered
+            Requests sent by Gherbal · {gherbalAnswerRate}% answered
             {body.refused ? ` · ${body.refused} refused` : ''}
           </span>
         </div>
       </div>
 
-      <DifferenceLine difference={difference} />
+      <DifferenceLine difference={difference} status={body.status} />
 
-      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)' }}>Which door Gherbal's requests came through</div>
+      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)' }}>How Gherbal's requests were sent</div>
       <div className="doors">
         {doors.map((door) => (
           <div key={door.key} style={{ flex: door.count, background: door.color }} title={`${door.caseFileLabel}: ${door.count}`}>
@@ -113,14 +113,14 @@ function CaseFileContent({ body, closeButton, onClose }) {
       {body.mergedRecords.length > 0 && (
         <>
           <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)', marginTop: 12 }}>
-            {body.mergedRecords.length} Gherbal records folded into this body
+            Gherbal keeps {body.mergedRecords.length} separate records for this body
           </div>
           <ul className="mem">
             {body.mergedRecords.map((record) => (
               <li key={record.name}>
                 <span className="ar">{record.name}</span>
                 <span>
-                  <b>{record.filed}</b> filed · {record.answered} answered
+                  <b>{record.filed}</b> sent · {record.answered} answered
                 </span>
               </li>
             ))}
@@ -132,20 +132,28 @@ function CaseFileContent({ body, closeButton, onClose }) {
 }
 
 /** One line comparing the body's declaration with what Gherbal filed. */
-function DifferenceLine({ difference }) {
+function DifferenceLine({ difference, status }) {
   const style = { margin: '0 0 8px', fontWeight: 700 };
+
+  if (status === 'nofile') {
+    return (
+      <p style={{ ...style, color: 'var(--silent)' }}>
+        The Commission has no file for this body, so none of Gherbal's {formatNumber(-difference)} requests appear in its figures.
+      </p>
+    );
+  }
 
   if (difference < 0) {
     return (
       <p style={{ ...style, color: 'var(--silent)' }}>
-        {formatNumber(-difference)} of Gherbal's requests are missing from what it declared.
+        {formatNumber(-difference)} of Gherbal's requests are missing from what it reported.
       </p>
     );
   }
   if (difference > 0) {
     return (
-      <p style={{ ...style, color: '#7a68b8' }}>It declared {formatNumber(difference)} more than Gherbal sent — other askers.</p>
+      <p style={{ ...style, color: '#7a68b8' }}>It reported {formatNumber(difference)} more than Gherbal sent — most likely requests from other people.</p>
     );
   }
-  return <p style={{ ...style, color: '#2f8a5c' }}>Its figure matches Gherbal's exactly.</p>;
+  return <p style={{ ...style, color: '#2f8a5c' }}>Its number matches Gherbal's exactly.</p>;
 }
