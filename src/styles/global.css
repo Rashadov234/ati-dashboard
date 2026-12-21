@@ -60,7 +60,7 @@
 body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.6 Cairo, system-ui, sans-serif; overflow-x: clip; }
 h1, h2, h3 { font-weight: 800; color: var(--ink); margin: 0; }
 button { font: inherit; cursor: pointer; }
-html { scroll-padding-top: 80px; scroll-behavior: smooth; }
+html { scroll-padding-top: 16px; scroll-behavior: smooth; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -103,3 +103,35 @@ section { padding: 56px 0 8px; }
 
 /* ---------- Row entrance animation (gaps, asked by others) ---------- */
 @keyframes gin { to { opacity: 1; transform: none; } }
+
+/* ---------- Navy strip at the top of every page ---------- */
+.strip { height: 28px; background: var(--navy); }
+.strip-inner { display: flex; justify-content: flex-end; align-items: center; height: 100%; }
+.strip-link { color: #fff; font-size: 13px; font-weight: 700; line-height: 1; text-decoration: none; padding: 4px 10px; border-radius: 999px; transition: background .2s; }
+.strip-link:hover, .strip-link:focus-visible { background: #ffffff29; }
+
+/* ---------- Sub-page header: Back button and breadcrumb ---------- */
+.crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; padding-top: 20px; }
+.crumbs-back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 20px; border-radius: 12px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; text-decoration: none; box-shadow: var(--glow); transition: background .2s, transform .2s; }
+.crumbs-back:hover, .crumbs-back:focus-visible { background: var(--accent-deep); transform: translateY(-1px); }
+.crumbs ol { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; font-size: 15px; font-weight: 700; }
+.crumbs li + li::before { content: "›"; margin: 0 10px; color: var(--muted); font-weight: 400; }
+.crumbs a:not(.crumbs-back) { color: var(--accent-deep); text-decoration: none; }
+.crumbs a:not(.crumbs-back):hover { text-decoration: underline; }
+.crumbs [aria-current=page] { color: var(--ink); }
+.crumbs + main > section:first-child { padding-top: 40px; }
+
+/* ---------- Home page: links that jump to each chart ---------- */
+.chartlinks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding-block: 28px 0; }
+@media (max-width: 760px) { .chartlinks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.chartlink { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 10px; border-radius: 16px; text-decoration: none; transition: background .2s; }
+.chartlink:hover, .chartlink:focus-visible { background: var(--tint); }
+.chartlink-title { position: relative; padding-inline-start: 12px; font-size: clamp(16px, 2vw, 20px); font-weight: 800; color: var(--ink); line-height: 1.2; text-align: center; }
+.chartlink-title::before { content: ""; position: absolute; inset-inline-start: 0; top: .12em; bottom: .12em; width: 4px; border-radius: 4px; background: var(--grad); }
+.chartlink-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-deep); transition: background .2s, color .2s, box-shadow .2s, transform .2s; }
+.chartlink:hover .chartlink-icon, .chartlink:focus-visible .chartlink-icon { background: var(--grad); color: #fff; box-shadow: var(--glow); transform: translateY(2px); }
+
+/* ---------- Sections fade up the first time they scroll into view ---------- */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }

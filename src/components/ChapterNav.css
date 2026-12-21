@@ -1,5 +1,0 @@
-/* Sticky white chapter bar */
-.bar { position: sticky; top: 0; z-index: 20; background: light-dark(rgb(255 255 255 / .95), rgb(12 24 40 / .95)); border-bottom: .8px solid var(--line); box-shadow: var(--nav); }
-.bar nav { display: flex; gap: 4px; overflow-x: auto; padding: 8px 0; scrollbar-width: none; }
-.bar a { flex: none; font-weight: 700; color: var(--muted); text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 14.5px; transition: all .2s; }
-.bar a.on { background: var(--grad); color: #fff; box-shadow: var(--glow); }

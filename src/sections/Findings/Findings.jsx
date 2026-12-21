@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { Section } from '../../components/Section.jsx';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
+import { navigate } from '../../router.jsx';
 import './Findings.css';
 
 /**
  * The six findings. Clicking one stamps it, then scrolls to the section that
  * shows the evidence, switching that section to the right view first.
  *
- *   target         id of the section to scroll to
+ *   target         id of the section to scroll to (on the home page)
+ *   page           sub-page to open instead of scrolling (optional)
  *   envelopeMode   view to switch the "324 envelopes" section to (optional)
  *   gapMode        tab to switch the "widest gaps" section to (optional)
  */
@@ -22,15 +24,15 @@ const FINDINGS = [
   {
     figure: '156',
     text: 'requests went to Alfa (MIC 1), which reported nothing — the most of any body that stayed silent.',
-    linkText: 'See the gaps →',
-    target: 'gaps',
+    linkText: 'Open Biggest gaps →',
+    page: '/gaps',
     gapMode: 'none',
   },
   {
     figure: '18 vs 118',
     text: 'Ogero reported 18 requests, but Gherbal alone sent it 118 — the biggest gap among bodies that reported any number.',
-    linkText: 'See the gaps →',
-    target: 'gaps',
+    linkText: 'Open Biggest gaps →',
+    page: '/gaps',
     gapMode: 'under',
   },
   {
@@ -90,6 +92,10 @@ function FindingCard({ finding, onEnvelopeModeChange, onGapModeChange }) {
       () => {
         if (finding.gapMode) onGapModeChange(finding.gapMode);
         if (finding.envelopeMode) onEnvelopeModeChange(finding.envelopeMode);
+        if (finding.page) {
+          navigate(finding.page);
+          return;
+        }
         document.getElementById(finding.target).scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
       },
       reducedMotion ? 0 : STAMP_DURATION_MS,

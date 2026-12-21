@@ -1,43 +1,36 @@
+import { useDashboardData } from '../data/DashboardDataContext.js';
+import { SUB_PAGES } from '../pages.js';
+import { Link } from '../router.jsx';
+import { Strip } from './Strip.jsx';
 import './Hero.css';
 
-/** The four headline figures; each links to the section that explains it. */
-const HEADLINE_FIGURES = [
-  { value: '286', label: 'bodies compared', stripColor: '#0c9fc1', href: '#envelopes' },
-  { value: '108', label: 'gave the Commission a number we can check', stripColor: '#57b384', href: '#envelopes' },
-  { value: '178', label: 'reported nothing, though we sent them requests', stripColor: '#c25b5b', href: '#envelopes' },
-  { value: '95', label: 'reported requests, all from people other than us', stripColor: '#9a89cf', href: '#others' },
-];
-
-/** Page header: navy strip, headline finding, intro and headline figures. */
+/** Home page header: navy strip, headline finding and intro, and a card for each sub-page. */
 export function Hero() {
+  const data = useDashboardData();
+
   return (
     <header className="hero">
+      <Strip />
       <div className="wrap">
-        <div className="hgrid">
-          <div>
-            <p className="eyebrow">Gherbal Initiative · Access to information, 2025</p>
-            <h1>178 public bodies received 1,255 of our requests — and reported none of them to the Commission</h1>
-            <p className="lede">
-              Public bodies in Lebanon were asked to tell the National Anti-Corruption Commission how many requests for information
-              they received and how many they answered. We compared what they said with our own records: how many requests
-              Gherbal actually sent them, and how many actually got an answer.
-            </p>
-          </div>
-
-          <div className="figs">
-            {HEADLINE_FIGURES.map((figure) => (
-              <a
-                key={figure.label}
-                className="fig"
-                href={figure.href}
-                style={{ '--s': figure.stripColor, textDecoration: 'none' }}
-              >
-                <b>{figure.value}</b>
-                <span>{figure.label}</span>
-              </a>
-            ))}
-          </div>
+        <div className="hero-text">
+          <p className="eyebrow">Gherbal Initiative · Access to information, 2025</p>
+          <h1>178 public bodies received 1,255 of our requests — and reported none of them to the Commission</h1>
+          <p className="lede">
+            Public bodies in Lebanon were asked to tell the National Anti-Corruption Commission how many requests for information
+            they received and how many they answered. We compared what they said with our own records: how many requests
+            Gherbal actually sent them, and how many actually got an answer.
+          </p>
         </div>
+
+        <nav className="pagelinks" aria-label="Pages">
+          {SUB_PAGES.map((page) => (
+            <Link key={page.path} className="pagelink" to={page.path} style={{ '--s': page.strip }}>
+              <b>{page.title}</b>
+              <span>{data ? page.description(data.stats) : '\u00a0'}</span>
+              <span className="open">Open page</span>
+            </Link>
+          ))}
+        </nav>
       </div>
     </header>
   );

@@ -63,12 +63,15 @@ ati-dashboard/
 ├── index.html                 Page shell: title, Cairo font, <div id="root">
 ├── package.json               Dependencies and npm scripts
 ├── vite.config.js             Vite configuration (React plugin)
+├── vercel.json                Sends every URL to index.html so sub-pages load directly
 ├── public/                    Served as-is at the site root
 │   ├── ati-data.json          All the data (bodies, requests, answers)
 │   └── logos.webp             Every body's logo packed into one image (a sprite)
 └── src/
     ├── main.jsx               Entry point: loads global styles and mounts <App />
-    ├── App.jsx                The page, top to bottom, and state shared between sections
+    ├── App.jsx                Picks the page from the URL; state shared between sections
+    ├── pages.js               The four sub-pages: path, title, card text and colour
+    ├── router.jsx             Tiny router: usePathname(), navigate(), <Link>
     ├── styles/
     │   └── global.css         Monaqasa theme tokens (colours, light/dark) and shared classes
     ├── data/
@@ -85,9 +88,11 @@ ati-dashboard/
     │   ├── format.js          Number and percentage formatting
     │   └── logoSprite.js      Cuts one logo out of logos.webp; initials fallback
     ├── components/            Pieces used across the page
-    │   ├── Hero.jsx           Header with the headline figures
-    │   ├── ChapterNav.jsx     Sticky chapter bar that follows the scroll
-    │   ├── Section.jsx        Section wrapper: title with accent bar + subtitle
+    │   ├── Hero.jsx           Home page header: headline, intro, a card per sub-page
+    │   ├── ChartLinks.jsx     Icons under the header that jump to each home-page chart
+    │   ├── Crumbs.jsx         Sub-page header: Back button and breadcrumb
+    │   ├── Strip.jsx          Thin navy strip at the top of every page
+    │   ├── Section.jsx        Section wrapper: title with accent bar + subtitle, fades in on scroll
     │   ├── ToggleGroup.jsx    Row of pill buttons (one selected)
     │   ├── Logo.jsx           A body's logo square
     │   ├── Tooltip.jsx        Floating tooltip that follows the mouse
@@ -111,6 +116,19 @@ ati-dashboard/
         │   └── bodyTypes.js         Kind of body, read from its Arabic name
         └── NoFile/            The 38 bodies with no file at the Commission
 ```
+
+### Pages
+
+The design follows <https://experts-register.vercel.app/en/>: a home page that tells the story, and
+sub-pages for looking things up, opened from the cards in the home page header.
+
+| URL                | Page                       | Section shown                     |
+| ------------------ | -------------------------- | --------------------------------- |
+| `/`                | Home                       | Sieve, Findings, Envelopes, Scale, Letters |
+| `/bodies`          | Find a body                | Ledger                            |
+| `/gaps`            | Biggest gaps               | Gaps                              |
+| `/asked-by-others` | Asked by others            | AskedByOthers                     |
+| `/no-file`         | No file at the Commission  | NoFile                            |
 
 ### How it fits together
 
