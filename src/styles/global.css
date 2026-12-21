@@ -7,7 +7,7 @@
 
 /* ---------- Theme tokens (light and dark) ---------- */
 :root {
-  color-scheme: light dark;
+  color-scheme: light; /* forced light mode; set to "light dark" to follow the visitor's system setting */
 
   /* Brand */
   --navy: #1e3a5f;
