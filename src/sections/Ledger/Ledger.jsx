@@ -58,12 +58,23 @@ export function Ledger({ onOpenBody }) {
       .sort((a, b) => sortKey(a) - sortKey(b));
   }, [data, search, sortBy, statusFilter]);
 
+  const filterOptionsWithCounts = useMemo(() => {
+    if (!data) return FILTER_OPTIONS;
+    return FILTER_OPTIONS.map((option) => {
+      const count =
+        option.value === 'all' ? data.bodies.length : data.bodies.filter((body) => body.status === option.value).length;
+      return { ...option, label: `${option.label} (${count})` };
+    });
+  }, [data]);
+
   return (
     <Section
       id="ledger"
       title="All 324 bodies, one by one"
       subtitle="Every body Gherbal sent requests to: what it reported to the Commission, and what Gherbal sent it. Search, filter or sort, and click any body for full details."
     >
+      <ToggleGroup options={filterOptionsWithCounts} value={statusFilter} onChange={setStatusFilter} />
+
       <div className="ltools">
         <input
           type="search"
@@ -80,8 +91,6 @@ export function Ledger({ onOpenBody }) {
           ))}
         </select>
       </div>
-
-      <ToggleGroup options={FILTER_OPTIONS} value={statusFilter} onChange={setStatusFilter} />
 
       <div className="card ledger">
         {data && (
