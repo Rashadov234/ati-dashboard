@@ -65,8 +65,6 @@ html { scroll-padding-top: 16px; scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
-  /* Rows that fade in with an animation must still show when animations are off */
-  .grow, [dir=rtl] .grow { opacity: 1; transform: none; }
 }
 
 /* ---------- Layout helpers ---------- */
@@ -169,6 +167,8 @@ section { padding: 56px 0 8px; }
 .table-count, .env-table td.table-count { position: sticky; bottom: 0; z-index: 2; padding: 10px 14px; background: #f5f9fb; border-top: .8px solid var(--line-strong); border-bottom: 0; font-size: 13px; font-weight: 700; color: var(--muted); text-align: start; }
 .ledger .table-count { margin: 0 -8px -4px; }
 .otable-count { position: static; border-radius: 0 0 10px 10px; }
+/* Biggest gaps: the bar spans the bottom of its card (the card pads 18px at the sides and bottom) */
+.gaps-count { position: static; margin: 0 -18px -18px; border-radius: 0 0 16px 16px; }
 
 /* ---------- Language switch (in the navy strip) ---------- */
 .strip-inner { gap: 6px; }

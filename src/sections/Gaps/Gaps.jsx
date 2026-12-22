@@ -110,6 +110,9 @@ export function Gaps({ mode, onModeChange, onOpenBody }) {
             />
           ))}
         </div>
+        {data && (
+          <div className="table-count gaps-count">{t('common.tableCount', { count: rows.length, total: groupBodies.length })}</div>
+        )}
       </div>
     </Section>
   );

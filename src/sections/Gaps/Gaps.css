@@ -10,6 +10,8 @@
 /* One row per body: logo, name, two bars, shortfall */
 .grow { display: grid; grid-template-columns: 40px minmax(0, 1.1fr) minmax(0, 2fr) 64px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: .8px solid var(--line); cursor: pointer; width: 100%; background: none; border-inline: 0; border-top: 0; text-align: start; color: var(--ink); opacity: 0; transform: translateX(-14px); animation: gin .5s forwards; }
 .grow:hover { background: var(--tint); }
+/* With animations turned off (reduced motion), the rows must still show: they start hidden for the fade-in */
+@media (prefers-reduced-motion: reduce) { .grow, [dir=rtl] .grow { opacity: 1; transform: none; } }
 .gname { font-weight: 700; font-size: 14px; line-height: 1.35; direction: rtl; text-align: right; }
 
 /* Declared (navy) and filed (cyan) bars */
