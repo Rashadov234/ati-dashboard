@@ -64,7 +64,9 @@
     "searchByName": "ابحث باسم الجهة…",
     "searchByNameLabel": "ابحث عن الجهات بالاسم",
     "loadFailed": "تعذّر تحميل البيانات.",
-    "tableCount": "عرض {count} من {total} جهة"
+    "tableCount": "عرض {count} من {total} جهة",
+    "showAll": "عرض الكل ({count})",
+    "showFewer": "عرض أقل"
   },
 
   "sieve": {
@@ -227,9 +229,7 @@
     "colRate": "نسبة الإجابة",
     "received": " متلقّى",
     "answered": " مُجاب",
-    "empty": "لا يوجد اسم جهة يطابق «{query}». جرّب أحرفًا أقل، أو اختر «كل الجهات» أعلاه.",
-    "showFewer": "عرض أقل",
-    "showAll": "عرض الكل ({count})"
+    "empty": "لا يوجد اسم جهة يطابق «{query}». جرّب أحرفًا أقل، أو اختر «كل الجهات» أعلاه."
   },
 
   "nofile": {

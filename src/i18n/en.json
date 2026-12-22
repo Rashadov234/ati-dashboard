@@ -64,7 +64,9 @@
     "searchByName": "Search by body name…",
     "searchByNameLabel": "Search bodies by name",
     "loadFailed": "The data could not load.",
-    "tableCount": "Showing {count} of {total} bodies"
+    "tableCount": "Showing {count} of {total} bodies",
+    "showAll": "Show all {count}",
+    "showFewer": "Show fewer"
   },
 
   "sieve": {
@@ -230,9 +232,7 @@
     "colRate": "Answer rate",
     "received": " received",
     "answered": " answered",
-    "empty": "No body name matches “{query}”. Try fewer letters, or pick “All bodies” above.",
-    "showFewer": "Show fewer",
-    "showAll": "Show all {count}"
+    "empty": "No body name matches “{query}”. Try fewer letters, or pick “All bodies” above."
   },
 
   "nofile": {

@@ -26,3 +26,6 @@
   .grow { grid-template-columns: 40px minmax(0, 1fr) 52px; }
   .gbars { grid-column: 2 / 4; }
 }
+
+/* "Show all 56" / "Show fewer", under the list */
+.gmore { margin-top: 12px; }

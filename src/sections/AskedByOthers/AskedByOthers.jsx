@@ -243,7 +243,7 @@ function BodyList({ bodies, search, onSearchChange, showAll, onToggleShowAll }) 
         style={{ display: !isSearching && bodies.length > ROWS_BEFORE_SHOW_ALL ? undefined : 'none' }}
         onClick={onToggleShowAll}
       >
-        {showAll ? t('others.showFewer') : t('others.showAll', { count: bodies.length })}
+        {showAll ? t('common.showFewer') : t('common.showAll', { count: bodies.length })}
       </button>
     </>
   );
