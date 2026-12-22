@@ -9,7 +9,7 @@
 .tile:hover { z-index: 3; outline-color: var(--accent); }
 .field:not(.all) .tile.k-none { outline-color: color-mix(in srgb, var(--silent) 55%, transparent); }
 .field:not(.all) .tile.k-nofile { outline-color: color-mix(in srgb, var(--nofile) 70%, transparent); outline-style: dashed; }
-.tile.dim { opacity: .18; }
+.tile.dim { opacity: .14; }
 
 /* Group labels above the tiles */
 .glabel { position: absolute; font-weight: 800; font-size: 14px; color: var(--ink); transition: transform .7s cubic-bezier(.5, 0, .2, 1), opacity .4s; line-height: 1.25; }
@@ -44,3 +44,10 @@
 .env-group th { text-align: start; padding: 14px 14px 8px; background: var(--tint); border-bottom: .8px solid var(--line-strong); font-size: 14px; font-weight: 800; color: var(--ink); }
 .env-group th i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 8px; vertical-align: 1px; }
 .env-group th span { font-weight: 600; color: var(--muted); }
+
+/* Search by body name, under the buttons and the switch */
+.env-search { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 0 0 14px; }
+.env-search input { flex: 1 1 260px; max-width: 420px; font: inherit; font-size: 16px; min-height: 44px; border: .8px solid var(--line-strong); border-radius: 10px; padding: 8px 12px; background: var(--surface); color: var(--ink); }
+.env-search input:focus { border-color: var(--accent); outline: none; box-shadow: var(--glow); }
+.env-search-count { font-size: 13.5px; color: var(--muted); }
+.env-table td.env-empty { padding: 20px 14px; color: var(--muted); cursor: default; }

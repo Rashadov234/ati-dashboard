@@ -8,6 +8,7 @@ import { useDashboardData } from '../../data/DashboardDataContext.js';
 import { useElementWidth } from '../../hooks/useElementWidth.js';
 import { formatNumber } from '../../utils/format.js';
 import { bodyInitials, logoSpriteStyle } from '../../utils/logoSprite.js';
+import { matchesSearch } from '../../utils/search.js';
 import { ENVELOPE_VIEWS, computeTileLayout } from './tileLayout.js';
 import './Envelopes.css';
 
@@ -36,12 +37,26 @@ const DISPLAY_OPTIONS = [
 export function Envelopes({ mode, onModeChange, onOpenBody, loadFailed }) {
   const data = useDashboardData();
   const [display, setDisplay] = useState('cards');
+  const [search, setSearch] = useState('');
 
   // Bodies with the most Gherbal requests first
   const bodies = useMemo(
     () => (data ? [...data.bodies].sort((a, b) => b.filedRequests - a.filedRequests) : []),
     [data],
   );
+
+  // Names of the bodies matching the search (null when not searching)
+  const query = search.trim();
+  const matchingNames = useMemo(() => {
+    if (!query) return null;
+    return new Set(
+      bodies
+        .filter((body) =>
+          matchesSearch(query, body.name, body.gherbalRecordName, ...body.mergedRecords.map((record) => record.name)),
+        )
+        .map((body) => body.name),
+    );
+  }, [bodies, query]);
 
   return (
     <Section
@@ -69,12 +84,29 @@ export function Envelopes({ mode, onModeChange, onOpenBody, loadFailed }) {
         </div>
       </div>
 
+      <div className="env-search">
+        <input
+          type="search"
+          placeholder="Search by body name…"
+          aria-label="Search bodies by name"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+        {matchingNames && (
+          <span className="env-search-count">
+            {matchingNames.size === 0
+              ? 'No body matches'
+              : `${matchingNames.size} of ${bodies.length} bodies match${display === 'cards' ? ' (the others are faded)' : ''}`}
+          </span>
+        )}
+      </div>
+
       {loadFailed && <div className="card env">The data could not load.</div>}
       {data &&
         (display === 'cards' ? (
-          <TileField bodies={bodies} mode={mode} sprite={data.logoSprite} onOpenBody={onOpenBody} />
+          <TileField bodies={bodies} mode={mode} sprite={data.logoSprite} matchingNames={matchingNames} onOpenBody={onOpenBody} />
         ) : (
-          <BodyTable bodies={bodies} mode={mode} onOpenBody={onOpenBody} />
+          <BodyTable bodies={bodies} mode={mode} matchingNames={matchingNames} query={query} onOpenBody={onOpenBody} />
         ))}
 
       <p className="note">
@@ -89,7 +121,7 @@ export function Envelopes({ mode, onModeChange, onOpenBody, loadFailed }) {
  * The field of logo tiles. It is its own component so that it measures its
  * width afresh every time it is shown (after switching back from the table).
  */
-function TileField({ bodies, mode, sprite, onOpenBody }) {
+function TileField({ bodies, mode, sprite, matchingNames, onOpenBody }) {
   const fieldRef = useRef(null);
   const fieldWidth = useElementWidth(fieldRef);
 
@@ -113,6 +145,7 @@ function TileField({ bodies, mode, sprite, onOpenBody }) {
               position={layout.positions[index]}
               tileSize={layout.tileSize}
               sprite={sprite}
+              isDimmed={matchingNames != null && !matchingNames.has(body.name)}
               onOpen={onOpenBody}
             />
           ))}
@@ -126,7 +159,7 @@ function TileField({ bodies, mode, sprite, onOpenBody }) {
  * The same bodies as a table, in the same groups as the selected view
  * (each group under a heading row with its colour and count).
  */
-function BodyTable({ bodies, mode, onOpenBody }) {
+function BodyTable({ bodies, mode, matchingNames, query, onOpenBody }) {
   const groups = useMemo(() => {
     const views = ENVELOPE_VIEWS[mode];
     const grouped = views.map((group) => ({ ...group, bodies: [] }));
@@ -135,10 +168,16 @@ function BodyTable({ bodies, mode, onOpenBody }) {
       const group = grouped.find((candidate) => candidate.includes(body));
       if (group) group.bodies.push(body);
     });
-    return grouped.filter((group) => group.bodies.length > 0);
-  }, [bodies, mode]);
+    return grouped
+      .map((group) => ({
+        ...group,
+        total: group.bodies.length,
+        bodies: matchingNames ? group.bodies.filter((body) => matchingNames.has(body.name)) : group.bodies,
+      }))
+      .filter((group) => group.bodies.length > 0);
+  }, [bodies, mode, matchingNames]);
 
-  const showGroupHeadings = groups.length > 1;
+  const showGroupHeadings = ENVELOPE_VIEWS[mode].length > 1;
 
   return (
     <div className="card env-table-wrap">
@@ -152,13 +191,25 @@ function BodyTable({ bodies, mode, onOpenBody }) {
             <th>Status</th>
           </tr>
         </thead>
+        {groups.length === 0 && (
+          <tbody>
+            <tr>
+              <td colSpan={5} className="env-empty">
+                No body name matches “{query}”. Try fewer letters.
+              </td>
+            </tr>
+          </tbody>
+        )}
         {groups.map((group) => (
           <tbody key={group.key}>
             {showGroupHeadings && (
               <tr className="env-group">
                 <th colSpan={5} scope="rowgroup">
                   <i style={{ background: group.color }} />
-                  {group.label} <span>· {group.bodies.length} bodies</span>
+                  {group.label}{' '}
+                  <span>
+                    · {matchingNames ? `${group.bodies.length} of ${group.total}` : group.total} bodies
+                  </span>
                 </th>
               </tr>
             )}
@@ -210,7 +261,7 @@ function BodyTableRow({ body, onOpen }) {
   );
 }
 
-function BodyTile({ body, position, tileSize, sprite, onOpen }) {
+function BodyTile({ body, position, tileSize, sprite, isDimmed, onOpen }) {
   const tooltip = useTooltip();
   const hasLogo = body.logoIndex >= 0;
 
@@ -227,7 +278,7 @@ function BodyTile({ body, position, tileSize, sprite, onOpen }) {
   return (
     <button
       type="button"
-      className={`tile k-${body.status}${hasLogo ? '' : ' nl'}`}
+      className={`tile k-${body.status}${hasLogo ? '' : ' nl'}${isDimmed ? ' dim' : ''}`}
       aria-label={body.name}
       style={{
         transform: `translate(${position.x}px,${position.y}px)`,
