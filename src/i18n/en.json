@@ -239,7 +239,10 @@
     "title": "No file at the Commission",
     "subtitle": "The Commission has no record of these {bodies} bodies under any name, so they cannot be compared. They include customs, the national lottery and the land registry. Gherbal sent them {requests} requests. Their absence shows gaps in the Commission’s own list.",
     "card": "{requests} requests · {answered} answered",
-    "abolished": " · abolished"
+    "abolished": " · abolished",
+    "colAnswered": "Answered",
+    "colRate": "Answer rate",
+    "abolishedTag": "Abolished"
   },
 
   "caseFile": {
