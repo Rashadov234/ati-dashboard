@@ -14,7 +14,7 @@ const ICON_PROPS = {
 const CHART_LINKS = [
   {
     href: '#sieve',
-    title: 'Who drops out',
+    title: 'All Bodies',
     icon: (
       <svg {...ICON_PROPS} strokeWidth="2.2" strokeLinejoin="round">
         <path d="M3 5h18l-7 8v6l-4 2v-8z" />
@@ -23,7 +23,7 @@ const CHART_LINKS = [
   },
   {
     href: '#envelopes',
-    title: 'The 324 bodies',
+    title: 'Gherbal’s Request',
     icon: (
       <svg {...ICON_PROPS} strokeWidth="2" strokeLinejoin="round">
         <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
@@ -35,7 +35,7 @@ const CHART_LINKS = [
   },
   {
     href: '#scale',
-    title: 'Said vs. recorded',
+    title: 'Said vs Recorded',
     icon: (
       <svg {...ICON_PROPS} strokeWidth="2.2" strokeLinejoin="round">
         <path d="M12 4v16M7 20h10M4 7h16M6 7l-3 7h6zM18 7l-3 7h6z" />
@@ -44,7 +44,7 @@ const CHART_LINKS = [
   },
   {
     href: '#letters',
-    title: 'Where requests went',
+    title: 'Where Our Requests Went',
     icon: (
       <svg {...ICON_PROPS} strokeWidth="2.2" strokeLinejoin="round">
         <rect x="3" y="5.5" width="18" height="13" rx="2" />
