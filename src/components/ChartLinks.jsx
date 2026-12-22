@@ -23,7 +23,7 @@ const CHART_LINKS = [
   },
   {
     href: '#envelopes',
-    title: 'Gherbal’s Request',
+    title: 'Gherbal’s Requests',
     icon: (
       <svg {...ICON_PROPS} strokeWidth="2" strokeLinejoin="round">
         <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
