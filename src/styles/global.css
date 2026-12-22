@@ -140,7 +140,7 @@ section { padding: 56px 0 8px; }
 
 /* ---------- Language switch (in the navy strip) ---------- */
 .strip-inner { gap: 6px; }
-.strip-lang { font-family: Cairo, sans-serif; border: 1px solid #ffffff4d; }
+.strip-lang { font-family: Cairo, sans-serif; }
 
 /* ---------- Arabic: the page reads right to left ---------- */
 /* Most rules use start/end, so they flip on their own; these are the exceptions. */

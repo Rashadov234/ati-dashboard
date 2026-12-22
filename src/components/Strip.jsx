@@ -1,11 +1,7 @@
-import { gherbalDashboardUrl } from '../data/constants.js';
 import { useLocale, useT } from '../i18n/i18n.js';
 import { Link, parsePath, usePathname } from '../router.jsx';
 
-/**
- * The thin navy strip at the very top of every page: the language switch
- * (same page, other language) and a link to Gherbal's own dashboard.
- */
+/** The thin navy strip at the very top of every page, with the language switch (same page, other language). */
 export function Strip() {
   const locale = useLocale();
   const t = useT();
@@ -30,9 +26,6 @@ export function Strip() {
         >
           {t('nav.otherLanguage')}
         </Link>
-        <a className="strip-link" href={gherbalDashboardUrl(locale)}>
-          {t('nav.originalDashboard')}
-        </a>
       </div>
     </div>
   );
