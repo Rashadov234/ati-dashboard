@@ -63,7 +63,8 @@
     "status": "Status",
     "searchByName": "Search by body name…",
     "searchByNameLabel": "Search bodies by name",
-    "loadFailed": "The data could not load."
+    "loadFailed": "The data could not load.",
+    "tableCount": "Showing {count} of {total} bodies"
   },
 
   "sieve": {
@@ -193,8 +194,7 @@
     "sortGap": "Most requests missing",
     "sortDeclared": "Most requests reported",
     "sortRate": "Answered fewest of Gherbal’s requests (%)",
-    "reported": "Reported",
-    "showing": "Showing {count} of {total} bodies."
+    "reported": "Reported"
   },
 
   "gaps": {

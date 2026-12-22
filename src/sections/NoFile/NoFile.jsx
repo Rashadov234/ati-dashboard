@@ -91,7 +91,7 @@ export function NoFile({ onOpenBody }) {
             ))}
           </div>
         ) : (
-          <NoFileTable bodies={shown} onOpenBody={onOpenBody} />
+          <NoFileTable bodies={shown} total={bodies.length} onOpenBody={onOpenBody} />
         ))}
     </Section>
   );
@@ -115,7 +115,7 @@ function NoFileCard({ body, onOpen }) {
 }
 
 /** The same bodies as a table: what Gherbal sent each one and how much was answered. */
-function NoFileTable({ bodies, onOpenBody }) {
+function NoFileTable({ bodies, total, onOpenBody }) {
   const t = useT();
 
   return (
@@ -159,6 +159,13 @@ function NoFileTable({ bodies, onOpenBody }) {
             );
           })}
         </tbody>
+        <tfoot>
+          <tr>
+            <td colSpan={5} className="table-count">
+              {t('common.tableCount', { count: bodies.length, total })}
+            </td>
+          </tr>
+        </tfoot>
       </table>
     </div>
   );

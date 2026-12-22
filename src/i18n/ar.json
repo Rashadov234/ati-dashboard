@@ -63,7 +63,8 @@
     "status": "الحالة",
     "searchByName": "ابحث باسم الجهة…",
     "searchByNameLabel": "ابحث عن الجهات بالاسم",
-    "loadFailed": "تعذّر تحميل البيانات."
+    "loadFailed": "تعذّر تحميل البيانات.",
+    "tableCount": "عرض {count} من {total} جهة"
   },
 
   "sieve": {
@@ -192,8 +193,7 @@
     "sortGap": "الأكثر طلبات مفقودة",
     "sortDeclared": "الأكثر طلبات مصرّحًا بها",
     "sortRate": "الأقل إجابة عن طلبات غربال (%)",
-    "reported": "المصرّح به",
-    "showing": "عرض {count} من {total} جهة."
+    "reported": "المصرّح به"
   },
 
   "gaps": {

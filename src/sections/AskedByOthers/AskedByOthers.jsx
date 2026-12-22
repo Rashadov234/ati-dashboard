@@ -235,6 +235,7 @@ function BodyList({ bodies, search, onSearchChange, showAll, onToggleShowAll }) 
           );
         })}
       </div>
+      <div className="table-count otable-count">{t('common.tableCount', { count: shown.length, total: bodies.length })}</div>
 
       <button
         type="button"

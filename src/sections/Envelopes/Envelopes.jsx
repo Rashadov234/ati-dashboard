@@ -230,6 +230,13 @@ function BodyTable({ bodies, mode, matchingNames, query, onOpenBody }) {
             ))}
           </tbody>
         ))}
+        <tfoot>
+          <tr>
+            <td colSpan={5} className="table-count">
+              {t('common.tableCount', { count: matchingNames ? matchingNames.size : bodies.length, total: bodies.length })}
+            </td>
+          </tr>
+        </tfoot>
       </table>
     </div>
   );

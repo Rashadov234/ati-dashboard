@@ -103,11 +103,10 @@ export function Ledger({ onOpenBody }) {
             {rows.map((body) => (
               <LedgerRow key={body.name} body={body} onOpen={onOpenBody} />
             ))}
+            <div className="table-count">{t('common.tableCount', { count: rows.length, total: data.bodies.length })}</div>
           </>
         )}
       </div>
-
-      <p className="note">{data ? t('ledger.showing', { count: rows.length, total: data.bodies.length }) : ''}</p>
     </Section>
   );
 }

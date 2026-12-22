@@ -165,6 +165,11 @@ section { padding: 56px 0 8px; }
 .env-search-count { font-size: 13.5px; color: var(--muted); }
 .env-table td.env-empty { padding: 20px 14px; color: var(--muted); cursor: default; }
 
+/* Footer bar at the bottom of every table: "Showing 71 of 324 bodies". In a scrolling table it stays in view. */
+.table-count, .env-table td.table-count { position: sticky; bottom: 0; z-index: 2; padding: 10px 14px; background: #f5f9fb; border-top: .8px solid var(--line-strong); border-bottom: 0; font-size: 13px; font-weight: 700; color: var(--muted); text-align: start; }
+.ledger .table-count { margin: 0 -8px -4px; }
+.otable-count { position: static; border-radius: 0 0 10px 10px; }
+
 /* ---------- Language switch (in the navy strip) ---------- */
 .strip-inner { gap: 6px; }
 .strip-lang { font-family: Cairo, sans-serif; }
