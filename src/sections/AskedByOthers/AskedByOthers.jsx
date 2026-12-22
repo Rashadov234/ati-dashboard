@@ -8,7 +8,7 @@ import { normalizeForSearch } from '../../utils/search.js';
 import { BODY_TYPES, bodyTypeOf } from './bodyTypes.js';
 import './AskedByOthers.css';
 
-const ROWS_BEFORE_SHOW_ALL = 12;
+const STAGGERED_ROWS = 12; // the first rows fade in one after another; the rest appear at once
 const TOP_BODIES = 3; // the first headline card is about the biggest three
 const ROW_STAGGER_MS = 30;
 
@@ -21,7 +21,6 @@ export function AskedByOthers() {
   const data = useDashboardData();
   const t = useT();
   const [selectedType, setSelectedType] = useState('all');
-  const [showAll, setShowAll] = useState(false);
   const [search, setSearch] = useState('');
 
   // Bodies with their kind, most requests first
@@ -51,11 +50,6 @@ export function AskedByOthers() {
   // Headline cards: how much the biggest few account for, and the municipalities
   const topRequests = bodies.slice(0, TOP_BODIES).reduce((sum, body) => sum + body.requests, 0);
   const municipalities = typeTotals.find((type) => type.key === 'mun') ?? { bodyCount: 0, requests: 0 };
-
-  const selectBodyType = (type) => {
-    setSelectedType(type);
-    setShowAll(false);
-  };
 
   return (
     <Section
@@ -98,16 +92,14 @@ export function AskedByOthers() {
               typeTotals={typeTotals}
               allTotals={{ bodyCount: bodies.length, requests: totalRequests }}
               selectedType={selectedType}
-              onSelect={selectBodyType}
+              onSelect={setSelectedType}
             />
             <BodyList
               // Keyed so the rows replay their entrance whenever the selection changes (not on every keystroke)
-              key={`${selectedType}-${showAll}`}
+              key={selectedType}
               bodies={bodies.filter((body) => selectedType === 'all' || body.type === selectedType)}
               search={search}
               onSearchChange={setSearch}
-              showAll={showAll}
-              onToggleShowAll={() => setShowAll(!showAll)}
             />
           </>
         )}
@@ -146,8 +138,9 @@ function TypeButtons({ typeTotals, allTotals, selectedType, onSelect }) {
 /**
  * Ranked table of bodies: requests received (number + bar) and how many of
  * them each body says it answered. All figures are as the bodies reported them.
+ * Every body is listed; the table scrolls inside its box, under a fixed header.
  */
-function BodyList({ bodies, search, onSearchChange, showAll, onToggleShowAll }) {
+function BodyList({ bodies, search, onSearchChange }) {
   const reducedMotion = usePrefersReducedMotion();
   const t = useT();
   // Bars are scaled to the largest body of the selected type, so they don't jump while typing.
@@ -155,9 +148,7 @@ function BodyList({ bodies, search, onSearchChange, showAll, onToggleShowAll }) 
 
   const query = normalizeForSearch(search.trim());
   const isSearching = query.length > 0;
-  const matches = isSearching ? bodies.filter((body) => normalizeForSearch(body.name).includes(query)) : bodies;
-  // While searching, every match is shown.
-  const shown = showAll || isSearching ? matches : matches.slice(0, ROWS_BEFORE_SHOW_ALL);
+  const shown = isSearching ? bodies.filter((body) => normalizeForSearch(body.name).includes(query)) : bodies;
 
   return (
     <>
@@ -173,9 +164,9 @@ function BodyList({ bodies, search, onSearchChange, showAll, onToggleShowAll }) 
         />
         {isSearching && (
           <span className="osearch-count">
-            {matches.length === 0
+            {shown.length === 0
               ? t('others.noMatch')
-              : t('others.matchCount', { matched: matches.length, count: bodies.length })}
+              : t('others.matchCount', { matched: shown.length, count: bodies.length })}
           </span>
         )}
       </div>
@@ -195,7 +186,7 @@ function BodyList({ bodies, search, onSearchChange, showAll, onToggleShowAll }) 
           </span>
         </div>
 
-        {isSearching && matches.length === 0 && (
+        {isSearching && shown.length === 0 && (
           <p className="oempty">{t('others.empty', { query: search.trim() })}</p>
         )}
 
@@ -206,7 +197,7 @@ function BodyList({ bodies, search, onSearchChange, showAll, onToggleShowAll }) 
               key={body.name}
               className="orow"
               role="row"
-              style={{ animationDelay: `${reducedMotion ? 0 : Math.min(index, ROWS_BEFORE_SHOW_ALL) * ROW_STAGGER_MS}ms` }}
+              style={{ animationDelay: `${reducedMotion || index >= STAGGERED_ROWS ? 0 : index * ROW_STAGGER_MS}ms` }}
             >
               <span className="rk" role="cell">
                 {index + 1}
@@ -236,15 +227,6 @@ function BodyList({ bodies, search, onSearchChange, showAll, onToggleShowAll }) 
         })}
       </div>
       <div className="table-count otable-count">{t('common.tableCount', { count: shown.length, total: bodies.length })}</div>
-
-      <button
-        type="button"
-        className="pill omore"
-        style={{ display: !isSearching && bodies.length > ROWS_BEFORE_SHOW_ALL ? undefined : 'none' }}
-        onClick={onToggleShowAll}
-      >
-        {showAll ? t('common.showFewer') : t('common.showAll', { count: bodies.length })}
-      </button>
     </>
   );
 }

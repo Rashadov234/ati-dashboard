@@ -15,7 +15,7 @@ function tabOptions(statusCounts, t) {
   return ['under', 'none', 'nofile'].map((status) => ({ value: status, label: `${t(`status.${status}`)}${count(status)}` }));
 }
 
-const ROWS_SHOWN = 20;
+const STAGGERED_ROWS = 20; // the first rows fade in one after another; the rest appear at once
 const BAR_HEADROOM = 1.3; // the longest bar fills 1/1.3 of the track, leaving room for its label
 const ROW_STAGGER_MS = 40;
 
@@ -23,8 +23,9 @@ const ROW_STAGGER_MS = 40;
 const declaredMinusFiled = (body) => (body.declaredRequests || 0) - body.filedRequests;
 
 /**
- * "The widest gaps": the 20 bodies whose declaration falls furthest short of
- * what Gherbal filed, for each of three groups, with a button to show them all.
+ * "The widest gaps": every body in each of three groups, the one whose
+ * declaration falls furthest short of what Gherbal filed first, in a list
+ * that scrolls inside its card.
  *
  * @param mode          'under' | 'none' | 'nofile' (kept in App so it survives moving between pages)
  * @param onModeChange  switches the tab
@@ -34,9 +35,6 @@ export function Gaps({ mode, onModeChange, onOpenBody }) {
   const data = useDashboardData();
   const t = useT();
   const [search, setSearch] = useState('');
-  // The tab whose full list is open (null = none), so switching tabs goes back to the top 20
-  const [showAllFor, setShowAllFor] = useState(null);
-  const showAll = showAllFor === mode;
 
   // Every body in the selected tab, biggest gap first
   const groupBodies = useMemo(() => {
@@ -46,15 +44,12 @@ export function Gaps({ mode, onModeChange, onOpenBody }) {
       .sort((a, b) => declaredMinusFiled(a) - declaredMinusFiled(b));
   }, [data, mode]);
 
-  // Without a search: the top 20, or all of them after "Show all".
-  // With one: every match in the tab, still biggest gap first.
+  // Every body in the tab, or only the matches while searching; biggest gap first either way.
   const query = search.trim();
   const isSearching = query.length > 0;
-  let rows;
-  if (isSearching) rows = groupBodies.filter((body) => matchesSearch(query, body.name, body.gherbalRecordName));
-  else if (showAll) rows = groupBodies;
-  else rows = groupBodies.slice(0, ROWS_SHOWN);
-  const canShowAll = !isSearching && groupBodies.length > ROWS_SHOWN;
+  const rows = isSearching
+    ? groupBodies.filter((body) => matchesSearch(query, body.name, body.gherbalRecordName))
+    : groupBodies;
 
   // Bars are scaled to the whole tab, so they keep their length while typing.
   const barScale =
@@ -64,7 +59,7 @@ export function Gaps({ mode, onModeChange, onOpenBody }) {
     <Section
       id="gaps"
       title={t('gaps.title')}
-      subtitle={t('gaps.subtitle', { rows: ROWS_SHOWN })}
+      subtitle={t('gaps.subtitle')}
     >
       <ToggleGroup options={tabOptions(data?.figures.statusCounts, t)} value={mode} onChange={onModeChange} />
 
@@ -100,7 +95,8 @@ export function Gaps({ mode, onModeChange, onOpenBody }) {
           </span>
         </div>
 
-        <div>
+        {/* The rows scroll inside the card; the legend above and the count below stay in view */}
+        <div className="gscroll">
           {isSearching && rows.length === 0 && (
             <p className="gempty">{t('gaps.empty', { query })}</p>
           )}
@@ -120,12 +116,6 @@ export function Gaps({ mode, onModeChange, onOpenBody }) {
           <div className="table-count gaps-count">{t('common.tableCount', { count: rows.length, total: groupBodies.length })}</div>
         )}
       </div>
-
-      {canShowAll && (
-        <button type="button" className="pill gmore" onClick={() => setShowAllFor(showAll ? null : mode)}>
-          {showAll ? t('common.showFewer') : t('common.showAll', { count: groupBodies.length })}
-        </button>
-      )}
     </Section>
   );
 }
@@ -159,7 +149,7 @@ function GapRow({ body, mode, index, barScale, onOpen }) {
     <button
       type="button"
       className="grow"
-      style={{ animationDelay: `${reducedMotion || index >= ROWS_SHOWN ? 0 : index * ROW_STAGGER_MS}ms` }}
+      style={{ animationDelay: `${reducedMotion || index >= STAGGERED_ROWS ? 0 : index * ROW_STAGGER_MS}ms` }}
       onClick={() => onOpen(body)}
     >
       <Logo body={body} size={40} />

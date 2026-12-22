@@ -25,10 +25,11 @@
 
 /* Ranked table */
 .otable-note { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
-.olist { display: grid; }
+/* The table scrolls inside its box (same height as the other tables), under a header that stays in view */
+.olist { display: grid; max-height: 640px; overflow-y: auto; overflow-x: hidden; }
 .orow { display: grid; grid-template-columns: 32px minmax(0, 1.4fr) minmax(0, 1.4fr) 120px 100px; gap: 16px; align-items: center; padding: 10px 8px; border-bottom: .8px solid var(--line); animation: gin .4s both; }
 .orow:nth-child(even):not(.ohead) { background: var(--tint); }
-.ohead { animation: none; padding-block: 8px; border-bottom: .8px solid var(--line-strong); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.ohead { position: sticky; top: 0; z-index: 2; background: var(--surface); animation: none; padding-block: 8px; border-bottom: .8px solid var(--line-strong); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .orow .rk { font-size: 13px; font-weight: 700; color: var(--faint); text-align: center; font-variant-numeric: tabular-nums; }
 
 /* Body name (Arabic, right to left) with its kind underneath */
@@ -61,7 +62,6 @@
   .omob { display: inline; }
 }
 
-.omore { margin-top: 12px; }
 @media (max-width: 620px) {
   .otypes { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
   .otype { flex: none; scroll-snap-align: start; }

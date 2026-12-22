@@ -64,9 +64,7 @@
     "searchByName": "Search by body name…",
     "searchByNameLabel": "Search bodies by name",
     "loadFailed": "The data could not load.",
-    "tableCount": "Showing {count} of {total} bodies",
-    "showAll": "Show all {count}",
-    "showFewer": "Show fewer"
+    "tableCount": "Showing {count} of {total} bodies"
   },
 
   "sieve": {
@@ -201,7 +199,7 @@
 
   "gaps": {
     "title": "The biggest gaps",
-    "subtitle": "The {rows} bodies in each group whose reported number falls furthest below the number of requests Gherbal sent them. Search to find any body in the group. Click any row for full details.",
+    "subtitle": "Every body in each group, from the biggest gap down: how far its reported number falls below the number of requests Gherbal sent it. Scroll the list or search for a body, and click any row for full details.",
     "searchCountNone": "No body matches in this tab",
     "searchCount": "{count} of {total} bodies in this tab match",
     "legendMissing": "requests missing from their report",
