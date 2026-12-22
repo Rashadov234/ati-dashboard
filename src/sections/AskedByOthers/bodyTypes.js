@@ -3,12 +3,12 @@
  * field, so the kind is read from keywords in each body's Arabic name.
  */
 export const BODY_TYPES = [
-  { key: 'mun', label: 'Municipalities' },
-  { key: 'assoc', label: 'Associations' },
-  { key: 'chamber', label: 'Chambers of commerce' },
-  { key: 'caza', label: 'Caza administrations' },
-  { key: 'union', label: 'Unions of municipalities' },
-  { key: 'inst', label: 'Public institutions' },
+  { key: 'mun', label: 'Municipalities', singular: 'Municipality' },
+  { key: 'assoc', label: 'Associations', singular: 'Association' },
+  { key: 'chamber', label: 'Chambers of commerce', singular: 'Chamber of commerce' },
+  { key: 'caza', label: 'Caza administrations', singular: 'Caza administration' },
+  { key: 'union', label: 'Unions of municipalities', singular: 'Union of municipalities' },
+  { key: 'inst', label: 'Public institutions', singular: 'Public institution' },
 ];
 
 /**

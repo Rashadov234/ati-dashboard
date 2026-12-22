@@ -7,7 +7,6 @@ import { BODY_TYPES, bodyTypeOf } from './bodyTypes.js';
 import './AskedByOthers.css';
 
 const ROWS_BEFORE_SHOW_ALL = 12;
-const LONGEST_BAR_PERCENT = 78; // leaves room for the number after the longest bar
 const ROW_STAGGER_MS = 30;
 
 /** Share-bar segments show their name above this share, just the % above the next one. */
@@ -167,7 +166,13 @@ function ShareBar({ typeTotals, totalRequests, selectedType, onToggle }) {
   );
 }
 
-/** Ranked list of bodies with a bar for their requests and an "answered" chip. */
+/** Singular name of each kind of body, shown under each body's name. */
+const TYPE_NAME = Object.fromEntries(BODY_TYPES.map((type) => [type.key, type.singular]));
+
+/**
+ * Ranked table of bodies: requests received (number + bar) and how many of
+ * them each body says it answered. All figures are as the bodies reported them.
+ */
 function BodyList({ bodies, showAll, onToggleShowAll }) {
   const reducedMotion = usePrefersReducedMotion();
   const largest = bodies[0]?.requests || 1;
@@ -175,25 +180,53 @@ function BodyList({ bodies, showAll, onToggleShowAll }) {
 
   return (
     <>
-      <div className="olist">
+      <p className="otable-note">
+        Figures as each body reported them to the Commission. Gherbal sent none of these requests, so there is nothing of ours
+        to compare them with.
+      </p>
+
+      <div className="olist" role="table" aria-label="Bodies asked only by others">
+        <div className="orow ohead" role="row">
+          <span className="rk" role="columnheader">
+            #
+          </span>
+          <span role="columnheader">Body</span>
+          <span role="columnheader">Requests received</span>
+          <span className="oans" role="columnheader">
+            Answered
+          </span>
+        </div>
+
         {shown.map((body, index) => {
           const answeredAll = body.answered >= body.requests;
           return (
             <div
               key={body.name}
               className="orow"
+              role="row"
               style={{ animationDelay: `${reducedMotion ? 0 : Math.min(index, ROWS_BEFORE_SHOW_ALL) * ROW_STAGGER_MS}ms` }}
             >
-              <span className="rk">{index + 1}</span>
-              <span className="nm ar">{body.name}</span>
-              <span className="otrack">
-                <i style={{ width: `${Math.max(0.5, (body.requests / largest) * LONGEST_BAR_PERCENT)}%` }} />
-                <em>{formatNumber(body.requests)}</em>
+              <span className="rk" role="cell">
+                {index + 1}
               </span>
-              <span className="oans">
-                <span className={answeredAll ? 'chip c-agree' : 'chip c-nofile'}>
-                  {answeredAll ? 'all answered' : `${body.answered} of ${body.requests} answered`}
+              <span className="onm" role="cell">
+                <b className="ar">{body.name}</b>
+                <small>{TYPE_NAME[body.type]}</small>
+              </span>
+              <span className="otrack" role="cell">
+                <em>
+                  {formatNumber(body.requests)}
+                  <small className="omob"> received</small>
+                </em>
+                <span className="obar">
+                  <i style={{ width: `${Math.max(1, (body.requests / largest) * 100)}%` }} />
                 </span>
+              </span>
+              <span className="oans" role="cell">
+                <span className={answeredAll ? 'chip c-agree' : 'chip c-nofile'}>
+                  {formatNumber(body.answered)} of {formatNumber(body.requests)}
+                </span>
+                <small>{percent(body.answered, body.requests)}%</small>
               </span>
             </div>
           );

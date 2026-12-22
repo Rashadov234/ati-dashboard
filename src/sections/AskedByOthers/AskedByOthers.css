@@ -22,19 +22,40 @@
 .oshare button.on { background: var(--grad); color: #fff; }
 .oshare-cap { font-size: 12.5px; color: var(--muted); margin-bottom: 16px; }
 
-/* Ranked list */
+/* Ranked table */
+.otable-note { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
 .olist { display: grid; }
-.orow { display: grid; grid-template-columns: 28px minmax(0, 1.3fr) minmax(0, 2fr) 120px; gap: 12px; align-items: center; padding: 9px 4px; border-bottom: .8px solid var(--line); animation: gin .4s both; }
-.orow .rk { font-size: 12.5px; font-weight: 700; color: var(--faint); text-align: center; }
-.orow .nm { font-weight: 700; font-size: 14px; direction: rtl; text-align: right; line-height: 1.35; }
-.otrack { display: flex; align-items: center; gap: 8px; }
-.otrack i { display: block; height: 14px; border-radius: 0 4px 4px 0; background: var(--accent-bar, linear-gradient(90deg, #5bb2c6, #0c9fc1)); min-width: 3px; transition: width .7s cubic-bezier(.4, 0, .2, 1); }
-.otrack em { font-style: normal; font-weight: 800; font-size: 13.5px; font-variant-numeric: tabular-nums; }
-.oans { justify-self: end; }
+.orow { display: grid; grid-template-columns: 32px minmax(0, 1.4fr) minmax(0, 1.5fr) 150px; gap: 16px; align-items: center; padding: 10px 8px; border-bottom: .8px solid var(--line); animation: gin .4s both; }
+.orow:nth-child(even):not(.ohead) { background: var(--tint); }
+.ohead { animation: none; padding-block: 8px; border-bottom: .8px solid var(--line-strong); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.orow .rk { font-size: 13px; font-weight: 700; color: var(--faint); text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Body name (Arabic, right to left) with its kind underneath */
+.onm { display: grid; justify-items: start; }
+.onm b { font-weight: 700; font-size: 14.5px; line-height: 1.35; direction: rtl; text-align: start; }
+.onm small { font-size: 12px; color: var(--muted); }
+
+/* Requests: the number in a fixed column, then a bar for scale */
+.otrack { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: center; }
+.otrack em { font-style: normal; font-weight: 800; font-size: 15px; text-align: end; font-variant-numeric: tabular-nums; color: var(--ink); }
+.obar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.obar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #5bb2c6, #0c9fc1); min-width: 3px; }
+
+.omob { display: none; font-size: 12px; font-weight: 600; color: var(--muted); }
+
+/* Answered: "x of y" chip and the percentage */
+.oans { display: flex; align-items: center; justify-content: flex-end; gap: 8px; text-align: end; }
+.oans .chip { font-variant-numeric: tabular-nums; }
+.oans small { min-width: 38px; font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+
 @media (max-width: 620px) {
-  .orow { grid-template-columns: 24px minmax(0, 1fr) auto; }
+  .orow { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 6px 10px; }
   .orow .otrack { grid-column: 2 / 4; }
   .oans { grid-row: 1; grid-column: 3; }
+  .ohead span:nth-child(3) { display: none; }
+  .otrack { grid-template-columns: auto minmax(0, 1fr); }
+  .otrack em { text-align: start; }
+  .omob { display: inline; }
 }
 
 .omore { margin-top: 12px; }
