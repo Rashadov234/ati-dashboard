@@ -8,8 +8,9 @@
 .obox { padding: 18px; }
 
 /* Kind-of-body buttons */
-.otypes { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-.otype { display: grid; text-align: start; gap: 0; border: .8px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: 12px; padding: 8px 14px; min-height: 44px; transition: all .2s; }
+/* All the type buttons on one line: they share the width, and a long name wraps inside its button */
+.otypes { display: flex; gap: 8px; flex-wrap: nowrap; margin-bottom: 14px; }
+.otype { flex: 1 1 auto; min-width: 0; display: grid; align-content: start; text-align: start; gap: 2px; border: .8px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: 12px; padding: 8px 12px; min-height: 44px; transition: all .2s; }
 .otype b { font-weight: 800; font-size: 14.5px; }
 .otype span { font-size: 12px; color: var(--muted); }
 .otype:hover { border-color: var(--accent); }
