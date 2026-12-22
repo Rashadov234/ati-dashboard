@@ -1,3 +1,10 @@
+/* Search by body name, under the tabs */
+.gsearch { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 0 0 14px; }
+.gsearch input { flex: 1 1 260px; max-width: 420px; font: inherit; font-size: 16px; min-height: 44px; border: .8px solid var(--line-strong); border-radius: 10px; padding: 8px 12px; background: var(--surface); color: var(--ink); }
+.gsearch input:focus { border-color: var(--accent); outline: none; box-shadow: var(--glow); }
+.gsearch-count { font-size: 13.5px; color: var(--muted); }
+.gempty { margin: 0; padding: 18px 0; color: var(--muted); font-size: 14px; }
+
 .gaps { padding: 10px 18px 18px; }
 
 /* One row per body: logo, name, two bars, shortfall */

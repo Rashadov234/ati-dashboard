@@ -5,6 +5,7 @@ import { ToggleGroup } from '../../components/ToggleGroup.jsx';
 import { useDashboardData } from '../../data/DashboardDataContext.js';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
 import { formatNumber } from '../../utils/format.js';
+import { matchesSearch } from '../../utils/search.js';
 import './Gaps.css';
 
 const TAB_OPTIONS = [
@@ -30,24 +31,51 @@ const declaredMinusFiled = (body) => (body.declaredRequests || 0) - body.filedRe
  */
 export function Gaps({ mode, onModeChange, onOpenBody }) {
   const data = useDashboardData();
+  const [search, setSearch] = useState('');
 
-  const rows = useMemo(() => {
+  // Every body in the selected tab, biggest gap first
+  const groupBodies = useMemo(() => {
     if (!data) return [];
     return data.bodies
       .filter((body) => body.status === mode)
-      .sort((a, b) => declaredMinusFiled(a) - declaredMinusFiled(b))
-      .slice(0, ROWS_SHOWN);
+      .sort((a, b) => declaredMinusFiled(a) - declaredMinusFiled(b));
   }, [data, mode]);
 
-  const barScale = Math.max(...rows.map((body) => Math.max(body.filedRequests, body.declaredRequests || 0))) * BAR_HEADROOM;
+  // Without a search: the top 20. With one: every match in the tab, still biggest gap first.
+  const query = search.trim();
+  const isSearching = query.length > 0;
+  const rows = isSearching
+    ? groupBodies.filter((body) => matchesSearch(query, body.name, body.gherbalRecordName))
+    : groupBodies.slice(0, ROWS_SHOWN);
+
+  // Bars are scaled to the whole tab, so they keep their length while typing.
+  const barScale =
+    Math.max(1, ...groupBodies.map((body) => Math.max(body.filedRequests, body.declaredRequests || 0))) * BAR_HEADROOM;
 
   return (
     <Section
       id="gaps"
       title="The biggest gaps"
-      subtitle="The 20 bodies in each group whose reported number falls furthest below the number of requests Gherbal sent them. Click any row for full details."
+      subtitle="The 20 bodies in each group whose reported number falls furthest below the number of requests Gherbal sent them. Search to find any body in the group. Click any row for full details."
     >
       <ToggleGroup options={TAB_OPTIONS} value={mode} onChange={onModeChange} />
+
+      <div className="gsearch">
+        <input
+          type="search"
+          placeholder="Search by body name…"
+          aria-label="Search bodies by name"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+        {isSearching && (
+          <span className="gsearch-count">
+            {rows.length === 0
+              ? 'No body matches in this tab'
+              : `${rows.length} of ${groupBodies.length} bodies in this tab match`}
+          </span>
+        )}
+      </div>
 
       <div className="card gaps">
         <div className="legend">
@@ -65,6 +93,9 @@ export function Gaps({ mode, onModeChange, onOpenBody }) {
         </div>
 
         <div>
+          {isSearching && rows.length === 0 && (
+            <p className="gempty">No body in this tab matches “{query}”. Try fewer letters, or another tab.</p>
+          )}
           {rows.map((body, index) => (
             // Keyed by tab, so rows replay their entrance when the tab changes
             <GapRow

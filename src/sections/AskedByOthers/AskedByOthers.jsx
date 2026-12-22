@@ -3,6 +3,7 @@ import { Section } from '../../components/Section.jsx';
 import { useDashboardData } from '../../data/DashboardDataContext.js';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
 import { formatNumber, percent } from '../../utils/format.js';
+import { normalizeForSearch } from '../../utils/search.js';
 import { BODY_TYPES, bodyTypeOf } from './bodyTypes.js';
 import './AskedByOthers.css';
 
@@ -229,12 +230,4 @@ function BodyList({ bodies, search, onSearchChange, showAll, onToggleShowAll }) 
       </button>
     </>
   );
-}
-
-/**
- * Lower-case, and treat Arabic letters that the register spells
- * inconsistently as the same letter: أ إ آ → ا, ة → ه, ى → ي.
- */
-function normalizeForSearch(text) {
-  return text.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
 }
