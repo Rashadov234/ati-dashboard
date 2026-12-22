@@ -21,15 +21,5 @@
     { "key": "chamber", "nameKeywords": ["غرفة"] },
     { "key": "caza", "nameKeywords": ["قائمقامية"] },
     { "key": "inst", "nameKeywords": [] }
-  ],
-
-  "sources": {
-    "commission": {
-      "dashboardUrl": "nacc.gov.lb/ati-dashboard",
-      "year": 2025
-    },
-    "gherbal": {
-      "dashboardUrl": "https://elgherbal.org/{locale}/dashboards/ATI"
-    }
-  }
+  ]
 }

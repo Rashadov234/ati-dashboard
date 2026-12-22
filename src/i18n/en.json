@@ -237,6 +237,7 @@
     "title": "No file at the Commission",
     "subtitle": "The Commission has no record of these {bodies} bodies under any name, so they cannot be compared. They include customs, the national lottery and the land registry. Gherbal sent them {requests} requests. Their absence shows gaps in the Commission’s own list.",
     "card": "{requests} requests · {answered} answered",
+    "card_one": "{requests} request · {answered} answered",
     "abolished": " · abolished",
     "colAnswered": "Answered",
     "colRate": "Answer rate",
@@ -258,17 +259,5 @@
     "diffMissing": "{n} of Gherbal's requests are missing from what it reported.",
     "diffMore": "It reported {n} more than Gherbal sent — most likely requests from other people.",
     "diffMatch": "Its number matches Gherbal's exactly."
-  },
-
-  "footer": {
-    "sourceLabel": "Source.",
-    "source": "{commission}, {dashboard} ({url}), {year}",
-    "registerRead": ", register read {date}",
-    "gherbalRecords": "; {gherbal} request records.",
-    "method": "Gherbal's number for each body counts every request it sent there — through its yearly round, its hotline, its campaigns and its tender requests on Monaqasa. A request counts as \"answered\" when the body handed over the information, fully or in part. Being sent elsewhere, being refused, or Gherbal finding the document on its own does not count as an answer.",
-    "publishedOn": "Data as published on",
-    "commissionName": "National Anti-Corruption Commission",
-    "dashboardName": "access-to-information dashboard",
-    "gherbalName": "Gherbal Initiative"
   }
 }

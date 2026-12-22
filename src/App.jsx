@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { CaseFile } from './components/CaseFile.jsx';
 import { ChartLinks } from './components/ChartLinks.jsx';
 import { Crumbs } from './components/Crumbs.jsx';
-import { Footer } from './components/Footer.jsx';
 import { Hero } from './components/Hero.jsx';
 import { TooltipProvider } from './components/Tooltip.jsx';
 import { DashboardDataContext } from './data/DashboardDataContext.js';
@@ -106,7 +105,6 @@ export default function App() {
         {/* Keyed by page (not language), so each page starts fresh while switching language keeps searches and filters */}
         <main key={subPage?.path ?? '/'}>{content}</main>
 
-        <Footer />
         <CaseFile body={caseFileBody} isOpen={isCaseFileOpen} onClose={closeCaseFile} />
       </TooltipProvider>
     </DashboardDataContext.Provider>

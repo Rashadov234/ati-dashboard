@@ -10,8 +10,8 @@ import en from './en.json';
  * in _one (English only) is used instead of the plain key when count is 1.
  */
 export const LOCALES = {
-  en: { dictionary: en, dir: 'ltr', dateLocale: 'en-GB' },
-  ar: { dictionary: ar, dir: 'rtl', dateLocale: 'ar-LB-u-nu-latn' }, // Arabic month names, Western digits
+  en: { dictionary: en, dir: 'ltr' },
+  ar: { dictionary: ar, dir: 'rtl' },
 };
 
 export const DEFAULT_LOCALE = 'en';
@@ -48,13 +48,4 @@ export function useLocale() {
 export function useT() {
   const locale = useLocale();
   return useCallback((key, vars) => translate(locale, key, vars), [locale]);
-}
-
-/** "2026-09-30" → "30 September 2026" / "30 أيلول 2026" */
-export function formatDate(isoDate, locale) {
-  return new Date(`${isoDate}T00:00:00`).toLocaleDateString(LOCALES[locale].dateLocale, {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
 }

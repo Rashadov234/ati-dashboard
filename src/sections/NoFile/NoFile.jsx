@@ -106,7 +106,11 @@ function NoFileCard({ body, onOpen }) {
       <div>
         <b className="ar">{body.name}</b>
         <span>
-          {t('nofile.card', { requests: formatNumber(body.filedRequests), answered: formatNumber(body.filedAnswered) })}
+          {t('nofile.card', {
+            count: body.filedRequests, // picks "1 request" over "1 requests"
+            requests: formatNumber(body.filedRequests),
+            answered: formatNumber(body.filedAnswered),
+          })}
           {body.isAbolished ? t('nofile.abolished') : ''}
         </span>
       </div>

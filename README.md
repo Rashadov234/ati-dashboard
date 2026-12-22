@@ -75,14 +75,14 @@ ati-dashboard/
     ├── i18n/
     │   ├── en.json            All English interface text
     │   ├── ar.json            The same keys in Arabic
-    │   └── i18n.js            useT(), useLocale(), date formatting, language settings
+    │   └── i18n.js            useT(), useLocale(), language settings
     ├── styles/
     │   └── global.css         Monaqasa theme tokens (colours, light/dark) and shared classes
     ├── data/
     │   ├── useAtiData.js      Loads public/ati-data.json
     │   ├── normalizeData.js   Turns the file's short keys into descriptive names
     │   ├── DashboardDataContext.js  Makes the data available to every section
-    │   ├── reference.json     Fixed lists: statuses, request routes (colours), body types (name keywords), source links
+    │   ├── reference.json     Fixed lists: statuses, request routes (colours), body types (name keywords)
     │   ├── constants.js       Reads reference.json and exports it under clear names
     │   └── figures.js         Works out every total and percentage the pages show
     ├── hooks/
@@ -102,8 +102,7 @@ ati-dashboard/
     │   ├── ToggleGroup.jsx    Row of pill buttons (one selected)
     │   ├── Logo.jsx           A body's logo square
     │   ├── Tooltip.jsx        Floating tooltip that follows the mouse
-    │   ├── CaseFile.jsx       Pop-up with one body's full record
-    │   └── Footer.jsx         Source and method notes
+    │   └── CaseFile.jsx       Pop-up with one body's full record
     └── sections/              One folder per section, in page order
         ├── Sieve/             1,480 dots stepped through the register
         │   ├── Sieve.jsx            Steps, captions and pile labels
@@ -172,9 +171,8 @@ logos, at the positions given by each body's `l` (logo index).
 No numbers are typed into the components. Every count, total and percentage on the pages is worked
 out from the data file in `src/data/figures.js` (available as `data.figures`), so replacing the
 data file updates all the text. Fixed lists (statuses, the four request routes and their colours,
-body types and their Arabic name keywords, and the source links and year) live in
-`src/data/reference.json`; their names in each language are in `src/i18n`. The register date
-shown in the footer comes from the data file.
+and body types and their Arabic name keywords) live in `src/data/reference.json`; their names in
+each language are in `src/i18n`.
 
 ---
 

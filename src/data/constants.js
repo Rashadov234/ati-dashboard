@@ -17,11 +17,3 @@ export function hasDeclaredANumber(body) {
 
 /** The four ways ("doors") a Gherbal request reached a body, with their colours: [{ key, color }]. */
 export const REQUEST_DOORS = reference.requestRoutes;
-
-/** Where the figures come from (links, the Commission dashboard's year). */
-export const SOURCES = reference.sources;
-
-/** Link to Gherbal's own dashboard, in the given language. */
-export function gherbalDashboardUrl(locale) {
-  return SOURCES.gherbal.dashboardUrl.replace('{locale}', locale);
-}

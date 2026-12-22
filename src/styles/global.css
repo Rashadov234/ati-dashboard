@@ -80,6 +80,7 @@ html { scroll-padding-top: 16px; scroll-behavior: smooth; }
 
 /* ---------- Sections: title with accent bar, subtitle, controls, notes ---------- */
 section { padding: 56px 0 8px; }
+main { padding-bottom: 56px; }
 .sh { position: relative; padding-inline-start: 14px; font-size: clamp(24px, 3vw, 32px); line-height: 1.2; }
 .sh::before { content: ""; position: absolute; inset-inline-start: 0; top: .12em; bottom: .12em; width: 4px; border-radius: 4px; background: linear-gradient(180deg, #0c9fc1, #5bb2c6); }
 .sub { color: var(--muted); max-width: 70ch; margin: 8px 0 20px; font-size: 15.5px; }
