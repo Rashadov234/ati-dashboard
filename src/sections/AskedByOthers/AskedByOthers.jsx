@@ -9,10 +9,6 @@ import './AskedByOthers.css';
 const ROWS_BEFORE_SHOW_ALL = 12;
 const ROW_STAGGER_MS = 30;
 
-/** Share-bar segments show their name above this share, just the % above the next one. */
-const SHOW_NAME_ABOVE = 0.18;
-const SHOW_PERCENT_ABOVE = 0.08;
-
 /**
  * "Declared to the Commission, never asked by us": the 95 bodies asked only
  * by journalists, researchers, individuals and associations, filterable by
@@ -51,8 +47,6 @@ export function AskedByOthers() {
     setSelectedType(type);
     setShowAll(false);
   };
-  // Tapping the selected share-bar segment again goes back to all bodies.
-  const toggleShareSegment = (type) => selectBodyType(type === selectedType ? 'all' : type);
 
   return (
     <Section
@@ -85,12 +79,6 @@ export function AskedByOthers() {
               allTotals={{ bodyCount: bodies.length, requests: totalRequests }}
               selectedType={selectedType}
               onSelect={selectBodyType}
-            />
-            <ShareBar
-              typeTotals={typeTotals}
-              totalRequests={totalRequests}
-              selectedType={selectedType}
-              onToggle={toggleShareSegment}
             />
             <BodyList
               // Keyed so the rows replay their entrance whenever the selection changes
@@ -129,43 +117,6 @@ function TypeButtons({ typeTotals, allTotals, selectedType, onSelect }) {
   );
 }
 
-/** A bar split by each kind's share of all requests, with a caption under it. */
-function ShareBar({ typeTotals, totalRequests, selectedType, onToggle }) {
-  const selected = typeTotals.find((type) => type.key === selectedType);
-
-  const caption =
-    selectedType === 'all'
-      ? `All ${formatNumber(totalRequests)} requests, split by type of body. Tap a segment or a button above.`
-      : `${selected.label}: ${formatNumber(selected.requests)} of ${formatNumber(totalRequests)} requests — ${percent(selected.requests, totalRequests)}%.`;
-
-  return (
-    <>
-      <div className="oshare" aria-label="Share of the 1,412 requests by type of body">
-        {typeTotals.map((type) => {
-          const share = type.requests / totalRequests;
-          let text = '';
-          if (share > SHOW_NAME_ABOVE) text = `${type.label} · ${percent(type.requests, totalRequests)}%`;
-          else if (share > SHOW_PERCENT_ABOVE) text = `${percent(type.requests, totalRequests)}%`;
-
-          return (
-            <button
-              key={type.key}
-              type="button"
-              className={selectedType === 'all' || selectedType === type.key ? 'on' : ''}
-              style={{ flexGrow: type.requests }}
-              title={`${type.label}: ${formatNumber(type.requests)} requests`}
-              onClick={() => onToggle(type.key)}
-            >
-              {text}
-            </button>
-          );
-        })}
-      </div>
-      <div className="oshare-cap">{caption}</div>
-    </>
-  );
-}
-
 /** Singular name of each kind of body, shown under each body's name. */
 const TYPE_NAME = Object.fromEntries(BODY_TYPES.map((type) => [type.key, type.singular]));
 
@@ -181,8 +132,9 @@ function BodyList({ bodies, showAll, onToggleShowAll }) {
   return (
     <>
       <p className="otable-note">
-        Figures as each body reported them to the Commission. Gherbal sent none of these requests, so there is nothing of ours
-        to compare them with.
+        All figures are as each body reported them to the Commission: how many requests it received, how many it says it
+        answered, and that as a percentage. Gherbal sent none of these requests, so there is nothing of ours to compare them
+        with.
       </p>
 
       <div className="olist" role="table" aria-label="Bodies asked only by others">
@@ -192,8 +144,11 @@ function BodyList({ bodies, showAll, onToggleShowAll }) {
           </span>
           <span role="columnheader">Body</span>
           <span role="columnheader">Requests received</span>
-          <span className="oans" role="columnheader">
-            Answered
+          <span className="oanswered" role="columnheader">
+            Says it answered
+          </span>
+          <span className="orate" role="columnheader">
+            Answer rate
           </span>
         </div>
 
@@ -222,11 +177,12 @@ function BodyList({ bodies, showAll, onToggleShowAll }) {
                   <i style={{ width: `${Math.max(1, (body.requests / largest) * 100)}%` }} />
                 </span>
               </span>
-              <span className="oans" role="cell">
-                <span className={answeredAll ? 'chip c-agree' : 'chip c-nofile'}>
-                  {formatNumber(body.answered)} of {formatNumber(body.requests)}
-                </span>
-                <small>{percent(body.answered, body.requests)}%</small>
+              <span className="oanswered" role="cell">
+                {formatNumber(body.answered)}
+                <small className="omob"> answered</small>
+              </span>
+              <span className="orate" role="cell">
+                <span className={answeredAll ? 'chip c-agree' : 'chip c-nofile'}>{percent(body.answered, body.requests)}%</span>
               </span>
             </div>
           );

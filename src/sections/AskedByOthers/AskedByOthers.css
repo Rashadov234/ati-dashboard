@@ -16,16 +16,10 @@
 .otype.on { background: var(--grad); border-color: transparent; color: #fff; box-shadow: var(--glow); }
 .otype.on span { color: #e8f4f8; }
 
-/* Share of requests by kind */
-.oshare { display: flex; gap: 2px; height: 34px; border-radius: 8px; overflow: hidden; margin: 4px 0 4px; }
-.oshare button { border: 0; padding: 0; background: var(--accent-soft); color: var(--accent-deep); font-size: 12px; font-weight: 800; overflow: hidden; white-space: nowrap; transition: background .3s, color .3s, flex-grow .6s; }
-.oshare button.on { background: var(--grad); color: #fff; }
-.oshare-cap { font-size: 12.5px; color: var(--muted); margin-bottom: 16px; }
-
 /* Ranked table */
 .otable-note { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
 .olist { display: grid; }
-.orow { display: grid; grid-template-columns: 32px minmax(0, 1.4fr) minmax(0, 1.5fr) 150px; gap: 16px; align-items: center; padding: 10px 8px; border-bottom: .8px solid var(--line); animation: gin .4s both; }
+.orow { display: grid; grid-template-columns: 32px minmax(0, 1.4fr) minmax(0, 1.4fr) 120px 100px; gap: 16px; align-items: center; padding: 10px 8px; border-bottom: .8px solid var(--line); animation: gin .4s both; }
 .orow:nth-child(even):not(.ohead) { background: var(--tint); }
 .ohead { animation: none; padding-block: 8px; border-bottom: .8px solid var(--line-strong); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .orow .rk { font-size: 13px; font-weight: 700; color: var(--faint); text-align: center; font-variant-numeric: tabular-nums; }
@@ -43,16 +37,18 @@
 
 .omob { display: none; font-size: 12px; font-weight: 600; color: var(--muted); }
 
-/* Answered: "x of y" chip and the percentage */
-.oans { display: flex; align-items: center; justify-content: flex-end; gap: 8px; text-align: end; }
-.oans .chip { font-variant-numeric: tabular-nums; }
-.oans small { min-width: 38px; font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* "Says it answered" (a number) and "Answer rate" (a % chip), both right-aligned */
+.oanswered, .orate { text-align: end; }
+.oanswered { font-weight: 800; font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.orate .chip { font-size: 13px; font-variant-numeric: tabular-nums; }
+.ohead .oanswered { font-size: 12px; font-weight: 700; color: var(--muted); }
 
 @media (max-width: 620px) {
   .orow { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 6px 10px; }
   .orow .otrack { grid-column: 2 / 4; }
-  .oans { grid-row: 1; grid-column: 3; }
-  .ohead span:nth-child(3) { display: none; }
+  .orate { grid-row: 1; grid-column: 3; }
+  .oanswered { grid-column: 2 / 4; text-align: start; }
+  .ohead span:nth-child(3), .ohead span:nth-child(4) { display: none; }
   .otrack { grid-template-columns: auto minmax(0, 1fr); }
   .otrack em { text-align: start; }
   .omob { display: inline; }
