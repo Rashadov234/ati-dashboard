@@ -11,7 +11,6 @@ import { SITE_TITLE, SUB_PAGES } from './pages.js';
 import { usePathname } from './router.jsx';
 import { AskedByOthers } from './sections/AskedByOthers/AskedByOthers.jsx';
 import { Envelopes } from './sections/Envelopes/Envelopes.jsx';
-import { Findings } from './sections/Findings/Findings.jsx';
 import { Gaps } from './sections/Gaps/Gaps.jsx';
 import { Ledger } from './sections/Ledger/Ledger.jsx';
 import { Letters } from './sections/Letters/Letters.jsx';
@@ -25,7 +24,7 @@ import { Sieve } from './sections/Sieve/Sieve.jsx';
  *
  * State kept here (rather than in a section) is state that more than one
  * part of the site changes:
- *   - envelopeMode / gapMode: set by their own buttons and by the six findings
+ *   - envelopeMode / gapMode: kept here so the chosen view survives moving between pages
  *   - the case file: opened from tiles, gap rows, the body list and the no-file cards
  */
 export default function App() {
@@ -70,7 +69,6 @@ export default function App() {
       content = (
         <>
           <Sieve />
-          <Findings onEnvelopeModeChange={setEnvelopeMode} onGapModeChange={setGapMode} />
           <Envelopes mode={envelopeMode} onModeChange={setEnvelopeMode} onOpenBody={openCaseFile} loadFailed={Boolean(error)} />
           <Scale />
           <Letters />

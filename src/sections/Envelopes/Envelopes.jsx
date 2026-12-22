@@ -20,7 +20,7 @@ const VIEW_OPTIONS = [
  * between three views: all together, by what they declared, and with the
  * 108 that declared a number split further.
  *
- * @param mode          'all' | 'said' | 'split' (kept in App so the findings can change it)
+ * @param mode          'all' | 'said' | 'split' (kept in App so it survives moving between pages)
  * @param onModeChange  switches the view
  * @param onOpenBody    opens a body's case file
  * @param loadFailed    true when the data file could not be loaded

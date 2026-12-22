@@ -103,7 +103,6 @@ ati-dashboard/
         │   ├── Sieve.jsx            Steps, captions and pile labels
         │   ├── SieveAnimation.js    Canvas drawing and pile layout (plain JS)
         │   └── sieveSteps.js        Text of the five steps
-        ├── Findings/          Six findings with the "SIFTED" stamp
         ├── Envelopes/         324 logo tiles sorted into piles
         │   └── tileLayout.js        Where each tile goes in each view (pure function)
         ├── Scale/             Balance scale, answer-rate rings, "the answers don't add up"
@@ -124,7 +123,7 @@ sub-pages for looking things up, opened from the cards in the home page header.
 
 | URL                | Page                       | Section shown                     |
 | ------------------ | -------------------------- | --------------------------------- |
-| `/`                | Home                       | Sieve, Findings, Envelopes, Scale, Letters |
+| `/`                | Home                       | Sieve, Envelopes, Scale, Letters  |
 | `/bodies`          | Find a body                | Ledger                            |
 | `/gaps`            | Biggest gaps               | Gaps                              |
 | `/asked-by-others` | Asked by others            | AskedByOthers                     |
@@ -139,8 +138,8 @@ sub-pages for looking things up, opened from the cards in the home page header.
 - **The two canvas animations** (the sieve and the letters) are plain JavaScript classes. The React
   component creates the class, tells it what to show, and renders the HTML around it (buttons,
   labels, counters). The class only draws.
-- **Shared state** lives in `App.jsx`: the "324 envelopes" view and the "widest gaps" tab (because
-  the six findings can switch them), and the open case file (because four sections can open it).
+- **Shared state** lives in `App.jsx`: the "324 envelopes" view and the "widest gaps" tab (so the
+  chosen view survives moving between pages), and the open case file (because four sections can open it).
 
 ### Updating the data
 

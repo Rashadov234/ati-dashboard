@@ -25,7 +25,7 @@ const declaredMinusFiled = (body) => (body.declaredRequests || 0) - body.filedRe
  * "The widest gaps": the 20 bodies whose declaration falls furthest short of
  * what Gherbal filed, for each of three groups.
  *
- * @param mode          'under' | 'none' | 'nofile' (kept in App so the findings can change it)
+ * @param mode          'under' | 'none' | 'nofile' (kept in App so it survives moving between pages)
  * @param onModeChange  switches the tab
  * @param onOpenBody    opens a body's case file
  */
