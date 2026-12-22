@@ -46,7 +46,8 @@ export function NoFile({ onOpenBody }) {
         requests: formatNumber(data?.figures.noFileRequests),
       })}
     >
-      <div className="fview">
+      {/* The switch sits at the far end, opposite the search bar below it */}
+      <div className="fview nf-fview">
         <span className="fview-label">{t('envelopes.display')}</span>
         <div className="viewswitch" role="group" aria-label={t('envelopes.displayLabel')}>
           {DISPLAY_OPTIONS.map((option) => (

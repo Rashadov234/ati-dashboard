@@ -1,10 +1,11 @@
 .ghosts { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
 
-/* Card in the "no file" amber, with a solid stripe on its leading edge */
-.ghost { border: 1px solid color-mix(in srgb, var(--nofile) 45%, transparent); border-inline-start: 4px solid var(--nofile); border-radius: 14px; padding: 12px; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: center; background: var(--nofile-soft); color: var(--ink); text-align: start; cursor: pointer; transition: transform .2s, box-shadow .2s, background .2s; }
-.ghost:hover, .ghost:focus-visible { background: color-mix(in srgb, var(--nofile) 22%, var(--surface)); box-shadow: 0 6px 16px color-mix(in srgb, var(--nofile) 25%, transparent); transform: translateY(-2px); }
+/* White card with an amber border and a solid amber stripe on its leading edge */
+.ghost { border: 1px solid color-mix(in srgb, var(--nofile) 45%, transparent); border-inline-start: 4px solid var(--nofile); border-radius: 14px; padding: 12px; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: center; background: var(--surface); color: var(--ink); text-align: start; cursor: pointer; transition: transform .2s, box-shadow .2s, background .2s; }
+.ghost:hover, .ghost:focus-visible { background: var(--nofile-soft); box-shadow: 0 6px 16px color-mix(in srgb, var(--nofile) 25%, transparent); transform: translateY(-2px); }
 .ghost b { display: block; font-size: 12.5px; line-height: 1.35; direction: rtl; text-align: right; }
 .ghost span { display: block; margin-top: 3px; font-size: 12px; line-height: 1.4; color: #8a5a0c; font-weight: 600; }
 
 .nf-empty { margin: 0; padding: 18px 0; color: var(--muted); font-size: 14px; }
 .nf-abolished { margin-inline-start: 8px; font-size: 11.5px; vertical-align: 1px; }
+.nf-fview { justify-content: flex-end; }
