@@ -1,12 +1,14 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { Logo } from '../../components/Logo.jsx';
 import { Section } from '../../components/Section.jsx';
 import { ToggleGroup } from '../../components/ToggleGroup.jsx';
 import { useTooltip } from '../../components/Tooltip.jsx';
+import { STATUS_LABELS } from '../../data/constants.js';
 import { useDashboardData } from '../../data/DashboardDataContext.js';
 import { useElementWidth } from '../../hooks/useElementWidth.js';
 import { formatNumber } from '../../utils/format.js';
 import { bodyInitials, logoSpriteStyle } from '../../utils/logoSprite.js';
-import { computeTileLayout } from './tileLayout.js';
+import { ENVELOPE_VIEWS, computeTileLayout } from './tileLayout.js';
 import './Envelopes.css';
 
 const VIEW_OPTIONS = [
@@ -15,10 +17,16 @@ const VIEW_OPTIONS = [
   { value: 'split', label: 'Split the 108 that gave a number' },
 ];
 
+const DISPLAY_OPTIONS = [
+  { value: 'cards', label: 'Cards' },
+  { value: 'table', label: 'Table' },
+];
+
 /**
  * "324 envelopes": one logo tile per body Gherbal wrote to. The tiles slide
  * between three views: all together, by what they declared, and with the
- * 108 that declared a number split further.
+ * 108 that declared a number split further. A switch shows the same bodies,
+ * in the same groups, as a table instead.
  *
  * @param mode          'all' | 'said' | 'split' (kept in App so it survives moving between pages)
  * @param onModeChange  switches the view
@@ -27,8 +35,7 @@ const VIEW_OPTIONS = [
  */
 export function Envelopes({ mode, onModeChange, onOpenBody, loadFailed }) {
   const data = useDashboardData();
-  const fieldRef = useRef(null);
-  const fieldWidth = useElementWidth(fieldRef);
+  const [display, setDisplay] = useState('cards');
 
   // Bodies with the most Gherbal requests first
   const bodies = useMemo(
@@ -36,46 +43,170 @@ export function Envelopes({ mode, onModeChange, onOpenBody, loadFailed }) {
     [data],
   );
 
-  const layout = useMemo(
-    () => (bodies.length && fieldWidth ? computeTileLayout(bodies, mode, fieldWidth) : null),
-    [bodies, mode, fieldWidth],
-  );
-
   return (
     <Section
       id="envelopes"
       title="The 324 bodies we sent requests to"
-      subtitle="Each tile is a public body Gherbal sent at least one request to. Sort them by what they told the Commission, then split up the ones that gave a number. Hover over a tile to see its name; click it for full details."
+      subtitle="Each tile is a public body Gherbal sent at least one request to. Sort them by what they told the Commission, then split up the ones that gave a number. Hover over a tile to see its name; click it for full details. Prefer a list? Switch to the table."
     >
-      <ToggleGroup options={VIEW_OPTIONS} value={mode} onChange={onModeChange} />
-
-      <div className="card env">
-        <div
-          ref={fieldRef}
-          className={mode === 'all' ? 'field all' : 'field'}
-          style={layout ? { '--t': `${layout.tileSize}px`, '--h': `${layout.height}px` } : undefined}
-        >
-          {loadFailed && 'The data could not load.'}
-          {layout &&
-            bodies.map((body, index) => (
-              <BodyTile
-                key={body.name}
-                body={body}
-                position={layout.positions[index]}
-                tileSize={layout.tileSize}
-                sprite={data.logoSprite}
-                onOpen={onOpenBody}
-              />
+      <div className="env-controls">
+        <ToggleGroup options={VIEW_OPTIONS} value={mode} onChange={onModeChange} />
+        <div className="fview">
+          <span className="fview-label">View</span>
+          <div className="viewswitch" role="group" aria-label="Show as cards or table">
+            {DISPLAY_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                className={option.value === display ? 'on' : undefined}
+                aria-pressed={option.value === display}
+                onClick={() => setDisplay(option.value)}
+              >
+                {option.label}
+              </button>
             ))}
-          {layout && <GroupLabels groups={layout.groups} />}
+          </div>
         </div>
       </div>
+
+      {loadFailed && <div className="card env">The data could not load.</div>}
+      {data &&
+        (display === 'cards' ? (
+          <TileField bodies={bodies} mode={mode} sprite={data.logoSprite} onOpenBody={onOpenBody} />
+        ) : (
+          <BodyTable bodies={bodies} mode={mode} onOpenBody={onOpenBody} />
+        ))}
 
       <p className="note">
         The Commission counts each ministry as one body, while Gherbal keeps a separate record for each department inside it. To
         compare like with like, Gherbal's 383 records are grouped into these 324 bodies.
       </p>
     </Section>
+  );
+}
+
+/**
+ * The field of logo tiles. It is its own component so that it measures its
+ * width afresh every time it is shown (after switching back from the table).
+ */
+function TileField({ bodies, mode, sprite, onOpenBody }) {
+  const fieldRef = useRef(null);
+  const fieldWidth = useElementWidth(fieldRef);
+
+  const layout = useMemo(
+    () => (fieldWidth ? computeTileLayout(bodies, mode, fieldWidth) : null),
+    [bodies, mode, fieldWidth],
+  );
+
+  return (
+    <div className="card env">
+      <div
+        ref={fieldRef}
+        className={mode === 'all' ? 'field all' : 'field'}
+        style={layout ? { '--t': `${layout.tileSize}px`, '--h': `${layout.height}px` } : undefined}
+      >
+        {layout &&
+          bodies.map((body, index) => (
+            <BodyTile
+              key={body.name}
+              body={body}
+              position={layout.positions[index]}
+              tileSize={layout.tileSize}
+              sprite={sprite}
+              onOpen={onOpenBody}
+            />
+          ))}
+        {layout && <GroupLabels groups={layout.groups} />}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The same bodies as a table, in the same groups as the selected view
+ * (each group under a heading row with its colour and count).
+ */
+function BodyTable({ bodies, mode, onOpenBody }) {
+  const groups = useMemo(() => {
+    const views = ENVELOPE_VIEWS[mode];
+    const grouped = views.map((group) => ({ ...group, bodies: [] }));
+    // Every body goes in the first group whose test it passes, as with the tiles.
+    bodies.forEach((body) => {
+      const group = grouped.find((candidate) => candidate.includes(body));
+      if (group) group.bodies.push(body);
+    });
+    return grouped.filter((group) => group.bodies.length > 0);
+  }, [bodies, mode]);
+
+  const showGroupHeadings = groups.length > 1;
+
+  return (
+    <div className="card env-table-wrap">
+      <table className="env-table">
+        <thead>
+          <tr>
+            <th aria-label="Logo" />
+            <th>Body</th>
+            <th className="num">Reported to the Commission</th>
+            <th className="num">Sent by Gherbal</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        {groups.map((group) => (
+          <tbody key={group.key}>
+            {showGroupHeadings && (
+              <tr className="env-group">
+                <th colSpan={5} scope="rowgroup">
+                  <i style={{ background: group.color }} />
+                  {group.label} <span>· {group.bodies.length} bodies</span>
+                </th>
+              </tr>
+            )}
+            {group.bodies.map((body) => (
+              <BodyTableRow key={body.name} body={body} onOpen={onOpenBody} />
+            ))}
+          </tbody>
+        ))}
+      </table>
+    </div>
+  );
+}
+
+function BodyTableRow({ body, onOpen }) {
+  let reported;
+  if (body.status === 'nofile') reported = <span className="env-muted">no file</span>;
+  else if (body.declaredRequests == null) reported = <span className="env-nothing">nothing</span>;
+  else reported = formatNumber(body.declaredRequests);
+
+  const open = () => onOpen(body);
+
+  return (
+    <tr
+      tabIndex={0}
+      onClick={open}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          open();
+        }
+      }}
+    >
+      <td>
+        <Logo body={body} size={36} />
+      </td>
+      <td className="env-name ar">{body.name}</td>
+      <td className="num">
+        {reported}
+        {body.declaredAnswered != null && <small>{formatNumber(body.declaredAnswered)} answered</small>}
+      </td>
+      <td className="num">
+        {formatNumber(body.filedRequests)}
+        <small>{formatNumber(body.filedAnswered)} answered</small>
+      </td>
+      <td>
+        <span className={`chip c-${body.status}`}>{STATUS_LABELS[body.status]}</span>
+      </td>
+    </tr>
   );
 }
 
