@@ -3,7 +3,6 @@ import { Section } from '../../components/Section.jsx';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
 import { formatNumber } from '../../utils/format.js';
 import { SieveAnimation } from './SieveAnimation.js';
-import { SieveSummary } from './SieveSummary.jsx';
 import { LAST_STEP, SIEVE_STEPS } from './sieveSteps.js';
 import './Sieve.css';
 
@@ -121,8 +120,6 @@ export function Sieve() {
           </div>
         </div>
       </div>
-
-      <SieveSummary />
     </Section>
   );
 }
