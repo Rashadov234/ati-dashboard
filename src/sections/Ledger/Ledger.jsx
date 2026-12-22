@@ -70,7 +70,7 @@ export function Ledger({ onOpenBody }) {
   return (
     <Section
       id="ledger"
-      title="All 324 bodies, one by one"
+      title={`All ${formatNumber(data?.figures.bodiesAll)} bodies, one by one`}
       subtitle="Every body Gherbal sent requests to: what it reported to the Commission, and what Gherbal sent it. Search, filter or sort, and click any body for full details."
     >
       <ToggleGroup options={filterOptionsWithCounts} value={statusFilter} onChange={setStatusFilter} />
@@ -109,7 +109,7 @@ export function Ledger({ onOpenBody }) {
         )}
       </div>
 
-      <p className="note">{data ? `Showing ${rows.length} of 324 bodies.` : ''}</p>
+      <p className="note">{data ? `Showing ${rows.length} of ${data.bodies.length} bodies.` : ''}</p>
     </Section>
   );
 }

@@ -12,11 +12,14 @@ import { matchesSearch } from '../../utils/search.js';
 import { ENVELOPE_VIEWS, computeTileLayout } from './tileLayout.js';
 import './Envelopes.css';
 
-const VIEW_OPTIONS = [
-  { value: 'all', label: 'All 324 together' },
-  { value: 'said', label: 'Sort by what they reported' },
-  { value: 'split', label: 'Split the 108 that gave a number' },
-];
+/** The three grouping buttons; their counts come from the data. */
+function viewOptions(figures) {
+  return [
+    { value: 'all', label: `All ${formatNumber(figures?.bodiesAll)} together` },
+    { value: 'said', label: 'Sort by what they reported' },
+    { value: 'split', label: `Split the ${formatNumber(figures?.gaveANumber)} that gave a number` },
+  ];
+}
 
 const DISPLAY_OPTIONS = [
   { value: 'cards', label: 'Cards' },
@@ -24,9 +27,9 @@ const DISPLAY_OPTIONS = [
 ];
 
 /**
- * "324 envelopes": one logo tile per body Gherbal wrote to. The tiles slide
+ * "The bodies we sent requests to": one logo tile per body Gherbal wrote to. The tiles slide
  * between three views: all together, by what they declared, and with the
- * 108 that declared a number split further. A switch shows the same bodies,
+ * bodies that gave a number split further. A switch shows the same bodies,
  * in the same groups, as a table instead.
  *
  * @param mode          'all' | 'said' | 'split' (kept in App so it survives moving between pages)
@@ -61,11 +64,11 @@ export function Envelopes({ mode, onModeChange, onOpenBody, loadFailed }) {
   return (
     <Section
       id="envelopes"
-      title="The 324 bodies we sent requests to"
+      title={`The ${formatNumber(data?.figures.bodiesAll)} bodies we sent requests to`}
       subtitle="Each tile is a public body Gherbal sent at least one request to. Sort them by what they told the Commission, then split up the ones that gave a number. Hover over a tile to see its name; click it for full details. Prefer a list? Switch to the table."
     >
       <div className="env-controls">
-        <ToggleGroup options={VIEW_OPTIONS} value={mode} onChange={onModeChange} />
+        <ToggleGroup options={viewOptions(data?.figures)} value={mode} onChange={onModeChange} />
         <div className="fview">
           <span className="fview-label">View</span>
           <div className="viewswitch" role="group" aria-label="Show as cards or table">
@@ -111,7 +114,8 @@ export function Envelopes({ mode, onModeChange, onOpenBody, loadFailed }) {
 
       <p className="note">
         The Commission counts each ministry as one body, while Gherbal keeps a separate record for each department inside it. To
-        compare like with like, Gherbal's 383 records are grouped into these 324 bodies.
+        compare like with like, Gherbal's {formatNumber(data?.figures.gherbalRecords)} records are grouped into these{' '}
+        {formatNumber(data?.figures.bodiesAll)} bodies.
       </p>
     </Section>
   );
@@ -299,7 +303,6 @@ function BodyTile({ body, position, tileSize, sprite, isDimmed, onOpen }) {
 
 /** Colour swatch, count and name above each group of tiles. */
 function GroupLabels({ groups }) {
-  const showCounts = groups.length > 1;
 
   return (
     <div>
@@ -310,7 +313,7 @@ function GroupLabels({ groups }) {
           style={{ width: group.labelWidth, transform: `translate(${group.x}px,${group.labelY}px)` }}
         >
           <i style={{ background: group.color }} />
-          {showCounts && `${group.count} · `}
+          {`${group.count} · `}
           {group.label}
           <span />
         </div>

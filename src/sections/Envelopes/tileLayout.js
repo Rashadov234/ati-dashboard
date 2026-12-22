@@ -5,7 +5,7 @@ import { DECLARED_STATUSES } from '../../data/constants.js';
  * body falls into the first group whose `includes` test it passes.
  */
 export const ENVELOPE_VIEWS = {
-  all: [{ key: 'all', label: 'All 324 bodies Gherbal wrote to', color: 'var(--accent)', includes: () => true }],
+  all: [{ key: 'all', label: 'All bodies Gherbal wrote to', color: 'var(--accent)', includes: () => true }],
   said: [
     { key: 'declared', label: 'Gave a number', color: 'var(--accent)', includes: (b) => DECLARED_STATUSES.includes(b.status) },
     { key: 'nothing', label: 'Reported nothing', color: 'var(--silent)', includes: (b) => b.status === 'none' },

@@ -1,0 +1,39 @@
+{
+  "statuses": [
+    { "key": "none", "label": "Reported nothing", "gaveANumber": false },
+    { "key": "under", "label": "Reported fewer", "gaveANumber": true },
+    { "key": "over", "label": "Reported more", "gaveANumber": true },
+    { "key": "agree", "label": "Numbers match", "gaveANumber": true },
+    { "key": "nofile", "label": "No file at the Commission", "gaveANumber": false }
+  ],
+
+  "requestRoutes": [
+    { "key": "annual", "label": "Yearly round", "color": "#1e3a5f" },
+    { "key": "hotline", "label": "Hotline", "color": "#0c9fc1" },
+    { "key": "campaigns", "label": "Campaigns", "color": "#9a89cf" },
+    { "key": "monaqasa", "label": "Tenders (Monaqasa)", "color": "#57b384" }
+  ],
+
+  "bodyTypes": [
+    { "key": "union", "label": "Unions of municipalities", "singular": "Union of municipalities", "nameKeywords": ["اتحاد بلديات"] },
+    { "key": "mun", "label": "Municipalities", "singular": "Municipality", "nameKeywords": ["بلدية"] },
+    { "key": "assoc", "label": "Associations", "singular": "Association", "nameKeywords": ["جمعية", "SESOBEL"] },
+    { "key": "chamber", "label": "Chambers of commerce", "singular": "Chamber of commerce", "nameKeywords": ["غرفة"] },
+    { "key": "caza", "label": "Caza administrations", "singular": "Caza administration", "nameKeywords": ["قائمقامية"] },
+    { "key": "inst", "label": "Public institutions", "singular": "Public institution", "nameKeywords": [] }
+  ],
+
+  "sources": {
+    "commission": {
+      "name": "National Anti-Corruption Commission",
+      "dashboardName": "access-to-information dashboard",
+      "dashboardUrl": "nacc.gov.lb/ati-dashboard",
+      "year": 2025
+    },
+    "gherbal": {
+      "name": "Gherbal Initiative",
+      "dashboardUrl": "https://elgherbal.org/en/dashboards/ATI",
+      "dashboardLabel": "elgherbal.org/en/dashboards/ATI"
+    }
+  }
+}

@@ -96,7 +96,7 @@ function CaseFileContent({ body, closeButton, onClose }) {
       <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)' }}>How Gherbal's requests were sent</div>
       <div className="doors">
         {doors.map((door) => (
-          <div key={door.key} style={{ flex: door.count, background: door.color }} title={`${door.caseFileLabel}: ${door.count}`}>
+          <div key={door.key} style={{ flex: door.count, background: door.color }} title={`${door.label}: ${door.count}`}>
             {door.count}
           </div>
         ))}
@@ -105,7 +105,7 @@ function CaseFileContent({ body, closeButton, onClose }) {
         {doors.map((door) => (
           <span key={door.key}>
             <i style={{ background: door.color }} />
-            {door.caseFileLabel}
+            {door.label}
           </span>
         ))}
       </div>

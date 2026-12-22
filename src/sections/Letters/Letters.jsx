@@ -7,7 +7,7 @@ import { useInViewOnce } from '../../hooks/useInViewOnce.js';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
 import { formatNumber, percent } from '../../utils/format.js';
 import { LettersAnimation } from './LettersAnimation.js';
-import { MAILBOXES, VIEW_NOTES, buildLetters, countLettersPerBox } from './mailboxes.js';
+import { MAILBOXES, buildLetters, countLettersPerBox, viewNote } from './mailboxes.js';
 import './Letters.css';
 
 const VIEW_OPTIONS = [
@@ -16,7 +16,7 @@ const VIEW_OPTIONS = [
 ];
 
 /**
- * "Post all 2,857 letters": every Gherbal request as an envelope. The letters
+ * "Where our requests went": every Gherbal request as an envelope. The letters
  * are posted the first time the section scrolls into view.
  */
 export function Letters() {
@@ -72,7 +72,7 @@ export function Letters() {
     <Section
       id="letters"
       sectionRef={sectionRef}
-      title="Where our 2,857 requests went"
+      title={`Where our ${formatNumber(data?.figures.requestsAll)} requests went`}
       subtitle="Every request Gherbal sent, one envelope each. First see what the receiving body told the Commission about them, then see how each request was sent."
     >
       <ToggleGroup options={VIEW_OPTIONS} value={view} onChange={setView} />
@@ -88,7 +88,7 @@ export function Letters() {
         </div>
       </div>
 
-      <p className="note">{hasStarted ? VIEW_NOTES[view] : ''}</p>
+      <p className="note">{hasStarted ? viewNote(view, data.figures) : ''}</p>
     </Section>
   );
 }

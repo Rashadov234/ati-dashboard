@@ -6,7 +6,7 @@ const FIRST_POST_STAGGER_MS = 0.35; // delay between letters on the first postin
 const RESORT_STAGGER_MS = 0.6; // delay between letters when re-sorting (in waves of 400)
 
 /**
- * Canvas animation for "Post all 2,857 letters": one small envelope per
+ * Canvas animation for "Where our requests went": one small envelope per
  * Gherbal request, flying into mailboxes and stacking from the bottom.
  * The React component decides the view; this class only draws.
  */

@@ -8,6 +8,7 @@ import { BODY_TYPES, bodyTypeOf } from './bodyTypes.js';
 import './AskedByOthers.css';
 
 const ROWS_BEFORE_SHOW_ALL = 12;
+const TOP_BODIES = 3; // the first headline card is about the biggest three
 const ROW_STAGGER_MS = 30;
 
 /**
@@ -45,6 +46,10 @@ export function AskedByOthers() {
 
   const fullyAnsweredCount = bodies.filter((body) => body.answered >= body.requests).length;
 
+  // Headline cards: how much the biggest few account for, and the municipalities
+  const topRequests = bodies.slice(0, TOP_BODIES).reduce((sum, body) => sum + body.requests, 0);
+  const municipalities = typeTotals.find((type) => type.key === 'mun') ?? { bodyCount: 0, requests: 0 };
+
   const selectBodyType = (type) => {
     setSelectedType(type);
     setShowAll(false);
@@ -54,22 +59,31 @@ export function AskedByOthers() {
     <Section
       id="others"
       title="Asked by others, never by us"
-      subtitle="95 bodies told the Commission they received 1,412 requests, none of them from Gherbal — so they came from others, such as journalists, researchers, citizens and associations. We have no numbers of our own to compare, so these are shown as reported. Choose a type of body to see who was asked, and how often."
+      subtitle={`${formatNumber(data?.figures.others.bodies)} bodies told the Commission they received ${formatNumber(data?.figures.others.requests)} requests, none of them from Gherbal — so they came from others, such as journalists, researchers, citizens and associations. We have no numbers of our own to compare, so these are shown as reported. Choose a type of body to see who was asked, and how often.`}
     >
-      <div className="otop">
-        <div className="card ostat">
-          <b>3 bodies</b>
-          <span>account for 1,000 of the 1,412 requests — 71%</span>
+      {data && (
+        <div className="otop">
+          <div className="card ostat">
+            <b>{TOP_BODIES} bodies</b>
+            <span>
+              account for {formatNumber(topRequests)} of the {formatNumber(totalRequests)} requests —{' '}
+              {percent(topRequests, totalRequests)}%
+            </span>
+          </div>
+          <div className="card ostat">
+            <b>
+              {formatNumber(municipalities.bodyCount)} of {formatNumber(bodies.length)}
+            </b>
+            <span>are municipalities, together reporting only {formatNumber(municipalities.requests)} requests</span>
+          </div>
+          <div className="card ostat">
+            <b>
+              {formatNumber(fullyAnsweredCount)} of {formatNumber(bodies.length)}
+            </b>
+            <span>say they answered every single request</span>
+          </div>
         </div>
-        <div className="card ostat">
-          <b>70 of 95</b>
-          <span>are municipalities, together reporting only 282 requests</span>
-        </div>
-        <div className="card ostat">
-          <b>{data ? `${fullyAnsweredCount} of ${bodies.length}` : '87 of 95'}</b>
-          <span>say they answered every single request</span>
-        </div>
-      </div>
+      )}
 
       <div className="card obox">
         <h3 style={{ fontSize: 17, marginBottom: 10 }}>Pick a type of body</h3>

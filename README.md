@@ -78,7 +78,9 @@ ati-dashboard/
     │   ├── useAtiData.js      Loads public/ati-data.json
     │   ├── normalizeData.js   Turns the file's short keys into descriptive names
     │   ├── DashboardDataContext.js  Makes the data available to every section
-    │   └── constants.js       Status labels and the four request "doors"
+    │   ├── reference.json     Fixed lists: statuses, request routes, body types, source details
+    │   ├── constants.js       Reads reference.json and exports it under clear names
+    │   └── figures.js         Works out every total and percentage the pages show
     ├── hooks/
     │   ├── useCountUp.js      Animated number counting
     │   ├── useInViewOnce.js   "Has this scrolled into view yet?"
@@ -147,9 +149,11 @@ Replace `public/ati-data.json` with a new export in the same format. The short k
 at the top of `src/data/normalizeData.js`. If bodies are added, `public/logos.webp` needs the new
 logos, at the positions given by each body's `l` (logo index).
 
-Some figures are written into the text (for example the five steps in `sieveSteps.js` and the totals
-at the top of `Scale.jsx`). Update
-those too if the data changes.
+No numbers are typed into the components. Every count, total and percentage on the pages is worked
+out from the data file in `src/data/figures.js` (available as `data.figures`), so replacing the
+data file updates all the text. Labels and fixed lists (statuses, the four request routes, body types
+and their Arabic name keywords, and the source names, links and year) live in
+`src/data/reference.json`. The register date shown in the footer comes from the data file.
 
 ---
 

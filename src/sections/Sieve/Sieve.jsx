@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Section } from '../../components/Section.jsx';
+import { useDashboardData } from '../../data/DashboardDataContext.js';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
 import { formatNumber } from '../../utils/format.js';
 import { SieveAnimation } from './SieveAnimation.js';
-import { LAST_STEP, SIEVE_STEPS } from './sieveSteps.js';
+import { LAST_STEP, STEP_COUNT, buildSieveSteps } from './sieveSteps.js';
 import './Sieve.css';
 
 const NARROW_WIDTH = 560; // below this, pile labels show only numbers and a legend appears underneath
@@ -20,6 +21,8 @@ const PILE_LABEL_COLORS = {
  * stepped through the register stage by stage.
  */
 export function Sieve() {
+  const data = useDashboardData();
+  const figures = data?.figures;
   const reducedMotion = usePrefersReducedMotion();
   const canvasRef = useRef(null);
   const animationRef = useRef(null);
@@ -29,10 +32,11 @@ export function Sieve() {
   const [step, setStep] = useState(0);
   const [layout, setLayout] = useState(null); // { meshY, showMesh, piles, width } from the animation
 
-  // Create the animation once, and re-fit it whenever the canvas changes width.
+  // Create the animation once the data has loaded, and re-fit it whenever the canvas changes width.
   useEffect(() => {
+    if (!figures) return undefined;
     const canvas = canvasRef.current;
-    const animation = new SieveAnimation(canvas, { reducedMotion, onLayout: setLayout });
+    const animation = new SieveAnimation(canvas, { figures: figures.commission, reducedMotion, onLayout: setLayout });
     animationRef.current = animation;
 
     animation.resize();
@@ -50,16 +54,20 @@ export function Sieve() {
       observer.disconnect();
       animation.stop();
     };
-  }, [reducedMotion]);
+  }, [figures, reducedMotion]);
 
   // Show the chosen step, and on phones scroll the step list to it.
   useEffect(() => {
+    if (!animationRef.current) return;
     animationRef.current.showStep(step);
 
     const list = stepListRef.current;
     const activeButton = stepButtonRefs.current[step];
     list.scrollTo({ left: activeButton.offsetLeft - list.offsetLeft, behavior: reducedMotion ? 'auto' : 'smooth' });
-  }, [step, reducedMotion]);
+  }, [step, reducedMotion, figures]);
+
+  // Step texts carry figures from the data; before it loads, the list shows empty steps.
+  const steps = figures ? buildSieveSteps(figures) : Array.from({ length: STEP_COUNT }, () => ({ figure: '—', label: '', caption: '' }));
 
   const goToNextStep = () => setStep(step < LAST_STEP ? step + 1 : 0);
   const goToPreviousStep = () => step > 0 && setStep(step - 1);
@@ -67,14 +75,14 @@ export function Sieve() {
   return (
     <Section
       id="sieve"
-      title="From 1,480 bodies down to the 108 we can check"
+      title={`From ${formatNumber(figures?.commission.bodies)} bodies down to the ${formatNumber(figures?.gaveANumber)} we can check`}
       subtitle="Each dot is one public body that must follow the access-to-information law. Step through the Commission's own list and see how many drop out at each stage."
     >
       <div className="sv-grid">
         <div className="svsteps" ref={stepListRef}>
-          {SIEVE_STEPS.map((sieveStep, index) => (
+          {steps.map((sieveStep, index) => (
             <button
-              key={sieveStep.figure}
+              key={index}
               ref={(element) => {
                 stepButtonRefs.current[index] = element;
               }}
@@ -101,7 +109,7 @@ export function Sieve() {
           <PileLegend layout={layout} />
 
           <div className="svfoot">
-            <p>{SIEVE_STEPS[step].caption}</p>
+            <p>{steps[step].caption}</p>
             <div style={{ display: 'flex', gap: 8 }}>
               <button
                 type="button"

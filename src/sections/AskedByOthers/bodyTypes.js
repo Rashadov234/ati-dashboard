@@ -1,26 +1,21 @@
 /**
- * Kinds of body among the 95 asked only by others. The data has no type
+ * Kinds of body among those asked only by others. The data has no type
  * field, so the kind is read from keywords in each body's Arabic name.
+ * The kinds and their keywords live in src/data/reference.json.
  */
-export const BODY_TYPES = [
-  { key: 'mun', label: 'Municipalities', singular: 'Municipality' },
-  { key: 'assoc', label: 'Associations', singular: 'Association' },
-  { key: 'chamber', label: 'Chambers of commerce', singular: 'Chamber of commerce' },
-  { key: 'caza', label: 'Caza administrations', singular: 'Caza administration' },
-  { key: 'union', label: 'Unions of municipalities', singular: 'Union of municipalities' },
-  { key: 'inst', label: 'Public institutions', singular: 'Public institution' },
-];
+import reference from '../../data/reference.json';
+
+/** [{ key, label, singular, nameKeywords }], in matching order. */
+export const BODY_TYPES = reference.bodyTypes;
 
 /**
- * Order matters: "اتحاد بلديات" (union of municipalities) must be checked
- * before "بلدية" (municipality). SESOBEL, a children's charity, has no
- * keyword in its name, so it is matched by name.
+ * The first kind whose keywords appear in the name. Order matters, so
+ * "اتحاد بلديات" (union of municipalities) is listed before "بلدية"
+ * (municipality). A kind with no keywords catches everything left.
  */
 export function bodyTypeOf(name) {
-  if (/اتحاد بلديات/.test(name)) return 'union';
-  if (/بلدية/.test(name)) return 'mun';
-  if (/جمعية|SESOBEL/.test(name)) return 'assoc';
-  if (/غرفة/.test(name)) return 'chamber';
-  if (/قائمقامية/.test(name)) return 'caza';
-  return 'inst';
+  const match = BODY_TYPES.find(
+    (type) => type.nameKeywords.length === 0 || type.nameKeywords.some((keyword) => name.includes(keyword)),
+  );
+  return match.key;
 }

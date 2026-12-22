@@ -8,11 +8,15 @@ import { formatNumber } from '../../utils/format.js';
 import { matchesSearch } from '../../utils/search.js';
 import './Gaps.css';
 
-const TAB_OPTIONS = [
-  { value: 'under', label: 'Reported fewer (56)' },
-  { value: 'none', label: 'Reported nothing (178)' },
-  { value: 'nofile', label: 'No file at the Commission (38)' },
-];
+/** The three tabs; each count comes from the data. */
+function tabOptions(statusCounts) {
+  const count = (status) => (statusCounts ? ` (${formatNumber(statusCounts[status])})` : '');
+  return [
+    { value: 'under', label: `Reported fewer${count('under')}` },
+    { value: 'none', label: `Reported nothing${count('none')}` },
+    { value: 'nofile', label: `No file at the Commission${count('nofile')}` },
+  ];
+}
 
 const ROWS_SHOWN = 20;
 const BAR_HEADROOM = 1.3; // the longest bar fills 1/1.3 of the track, leaving room for its label
@@ -56,9 +60,9 @@ export function Gaps({ mode, onModeChange, onOpenBody }) {
     <Section
       id="gaps"
       title="The biggest gaps"
-      subtitle="The 20 bodies in each group whose reported number falls furthest below the number of requests Gherbal sent them. Search to find any body in the group. Click any row for full details."
+      subtitle={`The ${ROWS_SHOWN} bodies in each group whose reported number falls furthest below the number of requests Gherbal sent them. Search to find any body in the group. Click any row for full details.`}
     >
-      <ToggleGroup options={TAB_OPTIONS} value={mode} onChange={onModeChange} />
+      <ToggleGroup options={tabOptions(data?.figures.statusCounts)} value={mode} onChange={onModeChange} />
 
       <div className="gsearch">
         <input

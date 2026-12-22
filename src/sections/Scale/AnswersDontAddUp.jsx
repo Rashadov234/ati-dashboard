@@ -1,36 +1,47 @@
 import { useRef } from 'react';
 import { useInViewOnce } from '../../hooks/useInViewOnce.js';
+import { formatNumber as n } from '../../utils/format.js';
 
 /*
- * The arithmetic, over the same 108 bodies:
- *   answers they claim                 2,095 = 883 (answered to Gherbal) + 1,212 (everything else)
- *   requests left for every other asker  898 = 2,354 declared − 1,456 filed by Gherbal
- *   1,212 − 898 = 314 claimed answers more than every other request put together
+ * The arithmetic, over the bodies that gave a number (all from data.figures.compared):
+ *   answers they claim                     theirAnswered = ourAnswered + claimedToOthers
+ *   requests left for every other asker    otherRequests = theirRequests − ourRequests
+ *   claimedToOthers − otherRequests = answersBeyondRequests (claimed answers with no request behind them)
  */
-const CLAIMED_ANSWERS = 2095;
-
-const ROWS = [
-  {
-    label: 'Answers they claim (2,095)',
-    segments: [
-      { value: 883, text: '883 to Gherbal', style: { background: 'var(--accent)' } },
-      { value: 1212, text: '1,212 to everyone else', style: { background: 'var(--theirs)' } },
-    ],
-  },
-  {
-    label: 'Requests from everyone else',
-    transparentTrack: true,
-    segments: [
-      // Invisible spacer so this row lines up under the 1,212 segment above
-      { value: 883, text: '', style: { background: 'transparent' }, hidden: true },
-      { value: 898, text: '898 requests (2,354 reported − 1,456 from Gherbal)', style: { background: 'var(--purple)' } },
-      { value: 314, text: '+314', className: 'over', title: 'Claimed answers beyond every other request' },
-    ],
-  },
-];
+function buildRows(c) {
+  return [
+    {
+      label: `Answers they claim (${n(c.theirAnswered)})`,
+      segments: [
+        { value: c.ourAnswered, text: `${n(c.ourAnswered)} to Gherbal`, style: { background: 'var(--accent)' } },
+        { value: c.claimedToOthers, text: `${n(c.claimedToOthers)} to everyone else`, style: { background: 'var(--theirs)' } },
+      ],
+    },
+    {
+      label: 'Requests from everyone else',
+      transparentTrack: true,
+      segments: [
+        // Invisible spacer so this row lines up under the "everyone else" segment above
+        { value: c.ourAnswered, text: '', style: { background: 'transparent' }, hidden: true },
+        {
+          value: c.otherRequests,
+          text: `${n(c.otherRequests)} requests (${n(c.theirRequests)} reported − ${n(c.ourRequests)} from Gherbal)`,
+          style: { background: 'var(--purple)' },
+        },
+        {
+          value: c.answersBeyondRequests,
+          text: `+${n(c.answersBeyondRequests)}`,
+          className: 'over',
+          title: 'Claimed answers beyond every other request',
+        },
+      ],
+    },
+  ];
+}
 
 /** Two stacked bars that grow when scrolled into view, then the conclusion fades in. */
-export function AnswersDontAddUp() {
+/** @param compared  data.figures.compared */
+export function AnswersDontAddUp({ compared: c }) {
   const boxRef = useRef(null);
   const isRevealed = useInViewOnce(boxRef, 0.6);
 
@@ -38,7 +49,7 @@ export function AnswersDontAddUp() {
     <div ref={boxRef} className={isRevealed ? 'card arith go' : 'card arith'}>
       <h3 style={{ fontSize: 17 }}>The answers don't add up</h3>
 
-      {ROWS.map((row) => (
+      {buildRows(c).map((row) => (
         <div key={row.label} className="arow">
           <span>{row.label}</span>
           <div className="stack" style={row.transparentTrack ? { background: 'transparent' } : undefined}>
@@ -48,7 +59,7 @@ export function AnswersDontAddUp() {
                 className={segment.className}
                 title={segment.title}
                 aria-hidden={segment.hidden || undefined}
-                style={{ ...segment.style, width: isRevealed ? `${(segment.value / CLAIMED_ANSWERS) * 100}%` : undefined }}
+                style={{ ...segment.style, width: isRevealed ? `${(segment.value / c.theirAnswered) * 100}%` : undefined }}
               >
                 {segment.text}
               </div>
@@ -58,9 +69,9 @@ export function AnswersDontAddUp() {
       ))}
 
       <p className="verdict">
-        Take away Gherbal’s 883 answers and these bodies still claim 1,212 answers to other people. But by their own count, other
-        people sent them only 898 requests. That is 314 more answers than there were requests to answer. The numbers cannot
-        both be right.
+        Take away Gherbal’s {n(c.ourAnswered)} answers and these bodies still claim {n(c.claimedToOthers)} answers to other people.
+        But by their own count, other people sent them only {n(c.otherRequests)} requests. That is {n(c.answersBeyondRequests)} more
+        answers than there were requests to answer. The numbers cannot both be right.
       </p>
     </div>
   );

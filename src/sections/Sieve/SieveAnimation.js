@@ -1,23 +1,12 @@
 /**
- * Canvas animation for the sieve: 1,480 dots, one per body in the
- * Commission's register, sorted into piles step by step.
+ * Canvas animation for the sieve: one dot per body in the Commission's
+ * register, sorted into piles step by step. All counts come from the data
+ * (data.figures.commission), passed to the constructor.
  *
  * This class only draws. The React component tells it which step to show
  * and receives back, through `onLayout`, where each pile sits so it can
  * place the HTML labels.
  */
-
-// Register figures (Commission's access-to-information register, read 30 Sep 2026)
-const TOTAL_BODIES = 1480;
-const FILLED_QUESTIONNAIRE = 984; // so 496 never filled it
-const DECLARED_A_REQUEST = 203; // so 781 filled it but declared none
-const ASKED_BY_GHERBAL = 108; // of the 203; the other 95 were asked only by others
-
-// The 178 bodies Gherbal wrote to that declared nothing. The register does not
-// say which pile each sits in, so they are taken from both piles in proportion.
-const SILENT_FROM_NEVER_FILLED = 69;
-const SILENT_FROM_FILLED_NONE = 109;
-const SILENT_TOTAL = SILENT_FROM_NEVER_FILLED + SILENT_FROM_FILLED_NONE;
 
 /**
  * Each dot's role:
@@ -39,42 +28,46 @@ const LABEL_SPACE = 34; // room above each pile for its label
 const PILE_GAP = 18;
 const EASING = 0.12; // share of the remaining distance a dot moves each frame
 
-function createDots() {
+/**
+ * @param c  data.figures.commission: bodies, responded, declaredARequest,
+ *           askedByGherbal, silentFromNeverFilled, silentFromFilledNone
+ */
+function createDots(c) {
   const dots = [];
-  for (let i = 0; i < TOTAL_BODIES; i++) {
+  for (let i = 0; i < c.bodies; i++) {
     let role;
-    if (i < ASKED_BY_GHERBAL) role = 'gherbal';
-    else if (i < DECLARED_A_REQUEST) role = 'others';
-    else if (i < FILLED_QUESTIONNAIRE) role = 'filledNone';
+    if (i < c.askedByGherbal) role = 'gherbal';
+    else if (i < c.declaredARequest) role = 'others';
+    else if (i < c.responded) role = 'filledNone';
     else role = 'neverFilled';
 
     dots.push({ role, isSilent: false, x: 0, y: 0, targetX: 0, targetY: 0, color: COLORS.stillIn, radius: 3, delay: 0 });
   }
-  markSilentDots(dots);
+  markSilentDots(dots, c);
   return dots;
 }
 
 /** Picks, at random, which dots in each fallen pile are the bodies Gherbal wrote to. */
-function markSilentDots(dots) {
+function markSilentDots(dots, c) {
   let fromNeverFilled = 0;
   let fromFilledNone = 0;
 
   for (const dot of dots) {
-    if (dot.role === 'neverFilled' && fromNeverFilled < SILENT_FROM_NEVER_FILLED && Math.random() < 0.2) {
+    if (dot.role === 'neverFilled' && fromNeverFilled < c.silentFromNeverFilled && Math.random() < 0.2) {
       dot.isSilent = true;
       fromNeverFilled++;
-    } else if (dot.role === 'filledNone' && fromFilledNone < SILENT_FROM_FILLED_NONE && Math.random() < 0.2) {
+    } else if (dot.role === 'filledNone' && fromFilledNone < c.silentFromFilledNone && Math.random() < 0.2) {
       dot.isSilent = true;
       fromFilledNone++;
     }
   }
   // Top up if the random pass fell short.
   for (const dot of dots) {
-    if (fromNeverFilled < SILENT_FROM_NEVER_FILLED && dot.role === 'neverFilled' && !dot.isSilent) {
+    if (fromNeverFilled < c.silentFromNeverFilled && dot.role === 'neverFilled' && !dot.isSilent) {
       dot.isSilent = true;
       fromNeverFilled++;
     }
-    if (fromFilledNone < SILENT_FROM_FILLED_NONE && dot.role === 'filledNone' && !dot.isSilent) {
+    if (fromFilledNone < c.silentFromFilledNone && dot.role === 'filledNone' && !dot.isSilent) {
       dot.isSilent = true;
       fromFilledNone++;
     }
@@ -119,13 +112,14 @@ export class SieveAnimation {
    * @param reducedMotion  when true, dots jump straight to their places
    * @param onLayout       called with { meshY, showMesh, piles, width } after every layout
    */
-  constructor(canvas, { reducedMotion, onLayout }) {
+  constructor(canvas, { figures, reducedMotion, onLayout }) {
     this.canvas = canvas;
     this.context = canvas.getContext('2d');
     this.reducedMotion = reducedMotion;
     this.onLayout = onLayout;
 
-    this.dots = createDots();
+    this.figures = figures; // data.figures.commission
+    this.dots = createDots(figures);
     this.step = 0;
     this.width = 0;
     this.height = 0;
@@ -195,6 +189,7 @@ export class SieveAnimation {
 
   /** Works out every pile for the current step and each dot's target position. */
   layout() {
+    const c = this.figures;
     if (!this.width) this.resize();
     const { step } = this;
 
@@ -209,19 +204,19 @@ export class SieveAnimation {
       });
     } else {
       topPiles.push(
-        { key: 'gherbal', count: ASKED_BY_GHERBAL, color: COLORS.gherbal, label: 'Gherbal asked them' },
-        { key: 'others', count: DECLARED_A_REQUEST - ASKED_BY_GHERBAL, color: COLORS.others, label: 'only others asked' },
+        { key: 'gherbal', count: c.askedByGherbal, color: COLORS.gherbal, label: 'Gherbal asked them' },
+        { key: 'others', count: c.askedOnlyByOthers, color: COLORS.others, label: 'only others asked' },
       );
     }
 
     // Piles below the sieve line
-    const neverFilledCount = TOTAL_BODIES - FILLED_QUESTIONNAIRE;
-    const filledNoneCount = FILLED_QUESTIONNAIRE - DECLARED_A_REQUEST;
+    const neverFilledCount = c.neverFilled;
+    const filledNoneCount = c.filledNone;
     const bottomPiles = [];
     if (step >= 1) {
       bottomPiles.push({
         key: 'neverFilled',
-        count: step === 4 ? neverFilledCount - SILENT_FROM_NEVER_FILLED : neverFilledCount,
+        count: step === 4 ? neverFilledCount - c.silentFromNeverFilled : neverFilledCount,
         color: COLORS.neverFilled,
         label: 'never filled the questionnaire',
       });
@@ -229,13 +224,13 @@ export class SieveAnimation {
     if (step >= 2) {
       bottomPiles.push({
         key: 'filledNone',
-        count: step === 4 ? filledNoneCount - SILENT_FROM_FILLED_NONE : filledNoneCount,
+        count: step === 4 ? filledNoneCount - c.silentFromFilledNone : filledNoneCount,
         color: COLORS.filledNone,
         label: 'filled it in, reported no requests',
       });
     }
     if (step === 4) {
-      bottomPiles.push({ key: 'silent', count: SILENT_TOTAL, color: COLORS.silent, label: 'silent, though we wrote' });
+      bottomPiles.push({ key: 'silent', count: c.silentFromNeverFilled + c.silentFromFilledNone, color: COLORS.silent, label: 'silent, though we wrote' });
     }
 
     const topColumns = splitIntoColumns(topPiles, this.width, PILE_GAP * 2);

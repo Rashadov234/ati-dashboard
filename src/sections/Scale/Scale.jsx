@@ -1,25 +1,37 @@
 import { useRef, useState } from 'react';
 import { Section } from '../../components/Section.jsx';
 import { ToggleGroup } from '../../components/ToggleGroup.jsx';
+import { useDashboardData } from '../../data/DashboardDataContext.js';
 import { useCountUp } from '../../hooks/useCountUp.js';
 import { useInViewOnce } from '../../hooks/useInViewOnce.js';
 import { formatNumber } from '../../utils/format.js';
 import { AnswersDontAddUp } from './AnswersDontAddUp.jsx';
 import './Scale.css';
 
-/** Totals over the 108 bodies that declared a number and that Gherbal filed with. */
-const SCALE_MODES = {
-  requests: {
-    declared: 2354,
-    gherbal: 1456,
-    note: 'They say they received 2,354 requests in total. Gherbal alone sent them 1,456 — so 62% of all the requests they report came from Gherbal.',
-  },
-  answers: {
-    declared: 2095,
-    gherbal: 883,
-    note: 'They say they answered 2,095 requests. Yet Gherbal got answers to only 883 of the 1,456 it sent — so the gap grows wider.',
-  },
-};
+/**
+ * What each pan holds, over the bodies that gave a number and that Gherbal
+ * also wrote to.
+ *
+ * @param c  data.figures.compared
+ */
+function scaleModes(c) {
+  const n = formatNumber;
+  return {
+    requests: {
+      declared: c.theirRequests,
+      gherbal: c.ourRequests,
+      note: `They say they received ${n(c.theirRequests)} requests in total. Gherbal alone sent them ${n(c.ourRequests)} — so ${c.ourShareOfTheirRequests}% of all the requests they report came from Gherbal.`,
+    },
+    answers: {
+      declared: c.theirAnswered,
+      gherbal: c.ourAnswered,
+      note: `They say they answered ${n(c.theirAnswered)} requests. Yet Gherbal got answers to only ${n(c.ourAnswered)} of the ${n(c.ourRequests)} it sent — so the gap grows wider.`,
+    },
+  };
+}
+
+/** Empty pans while the data loads. */
+const EMPTY_MODE = { declared: 0, gherbal: 0, note: '' };
 
 const MODE_OPTIONS = [
   { value: 'requests', label: 'Requests' },
@@ -30,17 +42,17 @@ const MAX_TILT_DEGREES = 14;
 const DIFFERENCE_PER_DEGREE = 120; // a 120-request difference tilts the beam one degree
 
 const RING_CIRCUMFERENCE = 226.2; // 2π × 36, the ring radius
-const DECLARED_ANSWER_RATE = 0.89; // 2,095 of 2,354
-const GHERBAL_ANSWER_RATE = 0.61; // 883 of 1,456
 
 /** "Weigh their word against our record": a balance scale and two answer-rate rings. */
 export function Scale() {
+  const data = useDashboardData();
+  const compared = data?.figures.compared;
   const [mode, setMode] = useState('requests');
   const [hasBeenToggled, setHasBeenToggled] = useState(false);
   const sectionRef = useRef(null);
   const hasEntered = useInViewOnce(sectionRef, 0.35);
 
-  const { declared, gherbal, note } = SCALE_MODES[mode];
+  const { declared, gherbal, note } = compared ? scaleModes(compared)[mode] : EMPTY_MODE;
   const tilt = Math.max(-MAX_TILT_DEGREES, Math.min(MAX_TILT_DEGREES, (gherbal - declared) / DIFFERENCE_PER_DEGREE));
 
   const shownDeclared = useCountUp(declared);
@@ -57,14 +69,15 @@ export function Scale() {
     setMode(newMode);
   };
 
-  const ringOffset = (rate) => (hasEntered ? RING_CIRCUMFERENCE * (1 - rate) : RING_CIRCUMFERENCE);
+  const ringOffset = (rate) => (hasEntered && compared ? RING_CIRCUMFERENCE * (1 - rate) : RING_CIRCUMFERENCE);
+  const n = formatNumber;
 
   return (
     <Section
       id="scale"
       sectionRef={sectionRef}
       title="What they say vs. what we recorded"
-      subtitle="The 108 bodies that gave the Commission a number and that Gherbal also sent requests to. Both sides of the scale cover exactly the same bodies."
+      subtitle={`The ${n(compared?.bodies)} bodies that gave the Commission a number and that Gherbal also sent requests to. Both sides of the scale cover exactly the same bodies.`}
     >
       <ToggleGroup options={MODE_OPTIONS} value={mode} onChange={changeMode} />
 
@@ -111,25 +124,25 @@ export function Scale() {
         </div>
 
         <div className="card rates">
-          <h3 style={{ fontSize: 17 }}>Answer rate, same 108 bodies</h3>
+          <h3 style={{ fontSize: 17 }}>Answer rate, same {n(compared?.bodies)} bodies</h3>
           <RateRing
-            label="89%"
+            label={compared ? `${compared.theirAnswerRate}%` : '—'}
             color="var(--theirs)"
-            dashOffset={ringOffset(DECLARED_ANSWER_RATE)}
+            dashOffset={ringOffset(compared ? compared.theirAnswered / compared.theirRequests : 0)}
             title="They say they answered"
-            detail="2,095 of 2,354 requests"
+            detail={`${n(compared?.theirAnswered)} of ${n(compared?.theirRequests)} requests`}
           />
           <RateRing
-            label="61%"
+            label={compared ? `${compared.ourAnswerRate}%` : '—'}
             color="var(--accent)"
-            dashOffset={ringOffset(GHERBAL_ANSWER_RATE)}
+            dashOffset={ringOffset(compared ? compared.ourAnswered / compared.ourRequests : 0)}
             title="Gherbal actually got answers"
-            detail="883 of 1,456 requests, fully or partly answered"
+            detail={`${n(compared?.ourAnswered)} of ${n(compared?.ourRequests)} requests, fully or partly answered`}
           />
         </div>
       </div>
 
-      <AnswersDontAddUp />
+      {compared && <AnswersDontAddUp compared={compared} />}
     </Section>
   );
 }
