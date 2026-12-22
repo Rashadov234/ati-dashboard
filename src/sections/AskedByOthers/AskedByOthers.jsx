@@ -18,6 +18,7 @@ export function AskedByOthers() {
   const data = useDashboardData();
   const [selectedType, setSelectedType] = useState('all');
   const [showAll, setShowAll] = useState(false);
+  const [search, setSearch] = useState('');
 
   // Bodies with their kind, most requests first
   const bodies = useMemo(() => {
@@ -81,9 +82,11 @@ export function AskedByOthers() {
               onSelect={selectBodyType}
             />
             <BodyList
-              // Keyed so the rows replay their entrance whenever the selection changes
+              // Keyed so the rows replay their entrance whenever the selection changes (not on every keystroke)
               key={`${selectedType}-${showAll}`}
               bodies={bodies.filter((body) => selectedType === 'all' || body.type === selectedType)}
+              search={search}
+              onSearchChange={setSearch}
               showAll={showAll}
               onToggleShowAll={() => setShowAll(!showAll)}
             />
@@ -124,10 +127,16 @@ const TYPE_NAME = Object.fromEntries(BODY_TYPES.map((type) => [type.key, type.si
  * Ranked table of bodies: requests received (number + bar) and how many of
  * them each body says it answered. All figures are as the bodies reported them.
  */
-function BodyList({ bodies, showAll, onToggleShowAll }) {
+function BodyList({ bodies, search, onSearchChange, showAll, onToggleShowAll }) {
   const reducedMotion = usePrefersReducedMotion();
+  // Bars are scaled to the largest body of the selected type, so they don't jump while typing.
   const largest = bodies[0]?.requests || 1;
-  const shown = showAll ? bodies : bodies.slice(0, ROWS_BEFORE_SHOW_ALL);
+
+  const query = normalizeForSearch(search.trim());
+  const isSearching = query.length > 0;
+  const matches = isSearching ? bodies.filter((body) => normalizeForSearch(body.name).includes(query)) : bodies;
+  // While searching, every match is shown.
+  const shown = showAll || isSearching ? matches : matches.slice(0, ROWS_BEFORE_SHOW_ALL);
 
   return (
     <>
@@ -136,6 +145,23 @@ function BodyList({ bodies, showAll, onToggleShowAll }) {
         answered, and that as a percentage. Gherbal sent none of these requests, so there is nothing of ours to compare them
         with.
       </p>
+
+      <div className="osearch">
+        <input
+          type="search"
+          placeholder="Search by body name…"
+          aria-label="Search bodies by name"
+          value={search}
+          onChange={(event) => onSearchChange(event.target.value)}
+        />
+        {isSearching && (
+          <span className="osearch-count">
+            {matches.length === 0
+              ? 'No body matches'
+              : `${matches.length} of ${bodies.length} ${bodies.length === 1 ? 'body' : 'bodies'} match`}
+          </span>
+        )}
+      </div>
 
       <div className="olist" role="table" aria-label="Bodies asked only by others">
         <div className="orow ohead" role="row">
@@ -151,6 +177,10 @@ function BodyList({ bodies, showAll, onToggleShowAll }) {
             Answer rate
           </span>
         </div>
+
+        {isSearching && matches.length === 0 && (
+          <p className="oempty">No body name matches “{search.trim()}”. Try fewer letters, or pick “All bodies” above.</p>
+        )}
 
         {shown.map((body, index) => {
           const answeredAll = body.answered >= body.requests;
@@ -192,11 +222,19 @@ function BodyList({ bodies, showAll, onToggleShowAll }) {
       <button
         type="button"
         className="pill omore"
-        style={{ display: bodies.length > ROWS_BEFORE_SHOW_ALL ? undefined : 'none' }}
+        style={{ display: !isSearching && bodies.length > ROWS_BEFORE_SHOW_ALL ? undefined : 'none' }}
         onClick={onToggleShowAll}
       >
         {showAll ? 'Show fewer' : `Show all ${bodies.length}`}
       </button>
     </>
   );
+}
+
+/**
+ * Lower-case, and treat Arabic letters that the register spells
+ * inconsistently as the same letter: أ إ آ → ا, ة → ه, ى → ي.
+ */
+function normalizeForSearch(text) {
+  return text.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
 }
