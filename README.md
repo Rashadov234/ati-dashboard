@@ -147,8 +147,8 @@ Replace `public/ati-data.json` with a new export in the same format. The short k
 at the top of `src/data/normalizeData.js`. If bodies are added, `public/logos.webp` needs the new
 logos, at the positions given by each body's `l` (logo index).
 
-Some figures are written into the text (for example "178 public bodies received 1,255 of our requests" in
-`Hero.jsx`, the five steps in `sieveSteps.js`, and the totals at the top of `Scale.jsx`). Update
+Some figures are written into the text (for example the five steps in `sieveSteps.js` and the totals
+at the top of `Scale.jsx`). Update
 those too if the data changes.
 
 ---

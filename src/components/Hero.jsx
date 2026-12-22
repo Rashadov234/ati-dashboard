@@ -13,7 +13,7 @@ export function Hero() {
       <Strip />
       <div className="wrap">
         <div className="hero-text">
-          <h1>178 public bodies received 1,255 of our requests — and reported none of them to the Commission</h1>
+          <h1>What did the administrations tell the Anti-Corruption Commission?</h1>
         </div>
 
         <nav className="pagelinks" aria-label="Pages">
