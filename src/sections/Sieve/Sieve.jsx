@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Section } from '../../components/Section.jsx';
 import { useDashboardData } from '../../data/DashboardDataContext.js';
+import { useT } from '../../i18n/i18n.js';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
 import { formatNumber } from '../../utils/format.js';
 import { SieveAnimation } from './SieveAnimation.js';
@@ -23,6 +24,7 @@ const PILE_LABEL_COLORS = {
 export function Sieve() {
   const data = useDashboardData();
   const figures = data?.figures;
+  const t = useT();
   const reducedMotion = usePrefersReducedMotion();
   const canvasRef = useRef(null);
   const animationRef = useRef(null);
@@ -67,7 +69,7 @@ export function Sieve() {
   }, [step, reducedMotion, figures]);
 
   // Step texts carry figures from the data; before it loads, the list shows empty steps.
-  const steps = figures ? buildSieveSteps(figures) : Array.from({ length: STEP_COUNT }, () => ({ figure: '—', label: '', caption: '' }));
+  const steps = figures ? buildSieveSteps(figures, t) : Array.from({ length: STEP_COUNT }, () => ({ figure: '—', label: '', caption: '' }));
 
   const goToNextStep = () => setStep(step < LAST_STEP ? step + 1 : 0);
   const goToPreviousStep = () => step > 0 && setStep(step - 1);
@@ -75,8 +77,8 @@ export function Sieve() {
   return (
     <Section
       id="sieve"
-      title={`From ${formatNumber(figures?.commission.bodies)} bodies down to the ${formatNumber(figures?.gaveANumber)} we can check`}
-      subtitle="Each dot is one public body that must follow the access-to-information law. Step through the Commission's own list and see how many drop out at each stage."
+      title={t('sieve.title', { bodies: formatNumber(figures?.commission.bodies), checkable: formatNumber(figures?.gaveANumber) })}
+      subtitle={t('sieve.subtitle')}
     >
       <div className="sv-grid">
         <div className="svsteps" ref={stepListRef}>
@@ -100,9 +102,9 @@ export function Sieve() {
 
         <div className="card svstage">
           <div className="svbox">
-            <canvas ref={canvasRef} aria-label="Dots, one per body, sorted into piles step by step" />
+            <canvas ref={canvasRef} aria-label={t('sieve.canvasLabel')} />
             <div className="mesh" style={{ top: layout?.meshY, opacity: layout?.showMesh ? 1 : 0 }}>
-              <span>the sieve</span>
+              <span>{t('sieve.mesh')}</span>
             </div>
             <PileLabels layout={layout} />
           </div>
@@ -114,15 +116,15 @@ export function Sieve() {
               <button
                 type="button"
                 className="pill"
-                aria-label="Previous step"
+                aria-label={t('sieve.previous')}
                 onClick={goToPreviousStep}
                 disabled={step === 0}
                 style={{ opacity: step === 0 ? 0.4 : 1 }}
               >
-                ←
+                {t('sieve.previousArrow')}
               </button>
               <button type="button" className="pill on" onClick={goToNextStep}>
-                {step < LAST_STEP ? 'Next step →' : 'Start over ↺'}
+                {step < LAST_STEP ? t('sieve.next') : t('sieve.restart')}
               </button>
             </div>
           </div>
@@ -134,6 +136,7 @@ export function Sieve() {
 
 /** Count (and, on wide screens, a label) above each pile of dots. */
 function PileLabels({ layout }) {
+  const t = useT();
   if (!layout) return null;
   const isNarrow = layout.width < NARROW_WIDTH;
 
@@ -155,7 +158,7 @@ function PileLabels({ layout }) {
             }}
           >
             <b style={{ color: 'inherit' }}>{formatNumber(pile.count)}</b>
-            {isNarrow ? '' : pile.label}
+            {isNarrow ? '' : t(`sieve.pile.${pile.labelKey}`)}
           </div>
         );
       })}
@@ -165,6 +168,7 @@ function PileLabels({ layout }) {
 
 /** On narrow screens the pile labels move into this legend under the dots. */
 function PileLegend({ layout }) {
+  const t = useT();
   const isNarrow = layout && layout.width < NARROW_WIDTH;
 
   return (
@@ -173,7 +177,7 @@ function PileLegend({ layout }) {
         layout.piles.map((pile) => (
           <span key={pile.key}>
             <i style={{ background: pile.color }} />
-            <b>{formatNumber(pile.count)}</b> {pile.label}
+            <b>{formatNumber(pile.count)}</b> {t(`sieve.pile.${pile.labelKey}`)}
           </span>
         ))}
     </div>

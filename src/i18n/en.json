@@ -1,0 +1,274 @@
+{
+  "meta": {
+    "siteTitle": "What the administrations told the Commission",
+    "headline": "What did the administrations tell the Anti-Corruption Commission?"
+  },
+
+  "nav": {
+    "back": "Back",
+    "backArrow": "←",
+    "breadcrumb": "Breadcrumb",
+    "pages": "Pages",
+    "openPage": "Open page",
+    "charts": "Charts on this page",
+    "originalDashboard": "Gherbal’s original dashboard ↗",
+    "otherLanguage": "العربية",
+    "otherLanguageLabel": "اقرأ هذه الصفحة بالعربية"
+  },
+
+  "pages": {
+    "bodies": { "title": "Find a body", "description": "Search all {bodies} bodies we sent requests to" },
+    "gaps": { "title": "Biggest gaps", "description": "Where reports fall furthest below what we sent" },
+    "others": { "title": "Asked by others", "description": "{bodies} bodies, {requests} requests, none of them from us" },
+    "nofile": { "title": "No file at the Commission", "description": "{bodies} bodies the Commission has no record of" }
+  },
+
+  "chartLinks": {
+    "sieve": "All Bodies",
+    "envelopes": "Gherbal’s Requests",
+    "scale": "Said vs Recorded",
+    "letters": "Where Our Requests Went"
+  },
+
+  "status": {
+    "none": "Reported nothing",
+    "under": "Reported fewer",
+    "over": "Reported more",
+    "agree": "Numbers match",
+    "nofile": "No file at the Commission"
+  },
+
+  "route": {
+    "annual": "Yearly round",
+    "hotline": "Hotline",
+    "campaigns": "Campaigns",
+    "monaqasa": "Tenders (Monaqasa)"
+  },
+
+  "bodyType": {
+    "union": { "plural": "Unions of municipalities", "singular": "Union of municipalities" },
+    "mun": { "plural": "Municipalities", "singular": "Municipality" },
+    "assoc": { "plural": "Associations", "singular": "Association" },
+    "chamber": { "plural": "Chambers of commerce", "singular": "Chamber of commerce" },
+    "caza": { "plural": "Caza administrations", "singular": "Caza administration" },
+    "inst": { "plural": "Public institutions", "singular": "Public institution" }
+  },
+
+  "common": {
+    "nothing": "nothing",
+    "noFile": "no file",
+    "answered": "{n} answered",
+    "body": "Body",
+    "reportedToCommission": "Reported to the Commission",
+    "sentByGherbal": "Sent by Gherbal",
+    "status": "Status",
+    "searchByName": "Search by body name…",
+    "searchByNameLabel": "Search bodies by name",
+    "loadFailed": "The data could not load."
+  },
+
+  "sieve": {
+    "title": "From {bodies} bodies down to the {checkable} we can check",
+    "subtitle": "Each dot is one public body that must follow the access-to-information law. Step through the Commission's own list and see how many drop out at each stage.",
+    "canvasLabel": "Dots, one per body, sorted into piles step by step",
+    "mesh": "the sieve",
+    "previous": "Previous step",
+    "previousArrow": "←",
+    "next": "Next step →",
+    "restart": "Start over ↺",
+    "pile": {
+      "stillIn0": "must follow the law",
+      "stillIn": "still counted",
+      "gherbal": "Gherbal asked them",
+      "others": "only others asked",
+      "neverFilled": "never filled the questionnaire",
+      "filledNone": "filled it in, reported no requests",
+      "silent": "silent, though we wrote"
+    },
+    "steps": [
+      {
+        "label": "public bodies must follow the law",
+        "caption": "The Commission’s list holds {bodies} public bodies that must answer information requests under the access-to-information law."
+      },
+      {
+        "label": "filled in the Commission's questionnaire",
+        "caption": "{neverFilled} bodies never filled in the Commission’s questionnaire, so they drop out. {responded} remain — {pct}%, as the Commission rounds it."
+      },
+      {
+        "label": "said they received at least one request",
+        "caption": "{filledNone} filled it in but reported receiving no requests at all. Only {declared} say anyone asked them for information."
+      },
+      {
+        "label": "were asked by Gherbal, or only by others",
+        "caption": "Of those {declared}, Gherbal had sent requests to {gherbal}. These are the only bodies where we can compare their number with ours. The other {others} were asked only by other people, such as journalists, researchers and ordinary citizens."
+      },
+      {
+        "label": "reported nothing, though Gherbal sent them requests",
+        "caption": "Among the bodies that dropped out, Gherbal had sent {silent} of them a total of {silentRequests} requests. None of these requests show up in what they reported. (Some of the {silent} skipped the questionnaire and some reported zero; the Commission’s data doesn’t say which, so they are shown as one group.) Gherbal also wrote to {nofile} bodies the Commission has no file for at all. They can’t appear as dots here; you can find them on the “No file at the Commission” page."
+      }
+    ]
+  },
+
+  "envelopes": {
+    "title": "The {bodies} bodies we sent requests to",
+    "subtitle": "Each tile is a public body Gherbal sent at least one request to. Sort them by what they told the Commission, then split up the ones that gave a number. Hover over a tile to see its name; click it for full details. Prefer a list? Switch to the table.",
+    "viewAll": "All {bodies} together",
+    "viewSaid": "Sort by what they reported",
+    "viewSplit": "Split the {count} that gave a number",
+    "display": "View",
+    "displayLabel": "Show as cards or table",
+    "cards": "Cards",
+    "table": "Table",
+    "noMatch": "No body matches",
+    "matchCount": "{count} of {total} bodies match",
+    "matchCountFaded": "{count} of {total} bodies match (the others are faded)",
+    "note": "The Commission counts each ministry as one body, while Gherbal keeps a separate record for each department inside it. To compare like with like, Gherbal's {records} records are grouped into these {bodies} bodies.",
+    "logo": "Logo",
+    "emptyTable": "No body name matches “{query}”. Try fewer letters.",
+    "groupCount": "· {count} bodies",
+    "groupCount_one": "· {count} body",
+    "groupCountFiltered": "· {count} of {total} bodies",
+    "tooltip": "Reported to the Commission: {reported} · Sent by Gherbal: {sent}",
+    "group": {
+      "all": "All bodies Gherbal wrote to",
+      "declared": "Gave a number",
+      "nothing": "Reported nothing",
+      "nofile": "No file at the Commission",
+      "under": "Reported fewer than we sent",
+      "over": "Reported more than we sent",
+      "agree": "Numbers match",
+      "rest": "Reported nothing / no file"
+    }
+  },
+
+  "scale": {
+    "title": "What they say vs. what we recorded",
+    "subtitle": "The {bodies} bodies that gave the Commission a number and that Gherbal also sent requests to. Both sides of the scale cover exactly the same bodies.",
+    "requests": "Requests",
+    "answers": "Answers",
+    "svgLabel": "Balance scale comparing what the bodies reported with Gherbal’s records",
+    "theirPan": "As the bodies tell it",
+    "ourPan": "As Gherbal's record has it",
+    "noteRequests": "They say they received {their} requests in total. Gherbal alone sent them {ours} — so {pct}% of all the requests they report came from Gherbal.",
+    "noteAnswers": "They say they answered {their} requests. Yet Gherbal got answers to only {ours} of the {sent} it sent — so the gap grows wider.",
+    "ratesTitle": "Answer rate, same {bodies} bodies",
+    "theirRateTitle": "They say they answered",
+    "theirRateDetail": "{answered} of {requests} requests",
+    "ourRateTitle": "Gherbal actually got answers",
+    "ourRateDetail": "{answered} of {requests} requests, fully or partly answered",
+    "arith": {
+      "title": "The answers don't add up",
+      "claimed": "Answers they claim ({n})",
+      "toGherbal": "{n} to Gherbal",
+      "toOthers": "{n} to everyone else",
+      "othersRow": "Requests from everyone else",
+      "otherRequests": "{n} requests ({reported} reported − {ours} from Gherbal)",
+      "beyondTitle": "Claimed answers beyond every other request",
+      "verdict": "Take away Gherbal’s {ours} answers and these bodies still claim {claimed} answers to other people. But by their own count, other people sent them only {others} requests. That is {beyond} more answers than there were requests to answer. The numbers cannot both be right."
+    }
+  },
+
+  "letters": {
+    "title": "Where our {requests} requests went",
+    "subtitle": "Every request Gherbal sent, one envelope each. First see what the receiving body told the Commission about them, then see how each request was sent.",
+    "viewPost": "Sort by what the body reported",
+    "viewDoor": "Sort by how the request was sent",
+    "canvasLabel": "Animated envelopes flowing into mailboxes",
+    "box": {
+      "declared": "To bodies that gave a number",
+      "silent": "To bodies that reported nothing",
+      "nofile": "To bodies with no file at the Commission"
+    },
+    "notePost": "{unreported} of {requests} requests — {pct}% of everything Gherbal sent — went to bodies that told the Commission nothing, or that the Commission has no file for. None of these requests appear in the Commission’s figures.",
+    "noteDoor": "Gherbal sends requests four ways: a yearly round of requests to public bodies, a hotline where citizens ask for help, issue-based campaigns, and requests for public tender documents through its Monaqasa platform. {pct}% were tender requests. All four are information requests under the same law, so all of them should have been reported."
+  },
+
+  "ledger": {
+    "title": "All {bodies} bodies, one by one",
+    "subtitle": "Every body Gherbal sent requests to: what it reported to the Commission, and what Gherbal sent it. Search, filter or sort, and click any body for full details.",
+    "filterAll": "All",
+    "search": "Search a body…",
+    "searchLabel": "Search bodies",
+    "sort": "Sort",
+    "sortFiled": "Most requests from Gherbal",
+    "sortGap": "Most requests missing",
+    "sortDeclared": "Most requests reported",
+    "sortRate": "Answered fewest of Gherbal’s requests (%)",
+    "reported": "Reported",
+    "showing": "Showing {count} of {total} bodies."
+  },
+
+  "gaps": {
+    "title": "The biggest gaps",
+    "subtitle": "The {rows} bodies in each group whose reported number falls furthest below the number of requests Gherbal sent them. Search to find any body in the group. Click any row for full details.",
+    "searchCountNone": "No body matches in this tab",
+    "searchCount": "{count} of {total} bodies in this tab match",
+    "legendMissing": "requests missing from their report",
+    "empty": "No body in this tab matches “{query}”. Try fewer letters, or another tab.",
+    "reportedNothing": "reported nothing",
+    "sent": "{n} sent"
+  },
+
+  "others": {
+    "title": "Asked by others, never by us",
+    "subtitle": "{bodies} bodies told the Commission they received {requests} requests, none of them from Gherbal — so they came from others, such as journalists, researchers, citizens and associations. We have no numbers of our own to compare, so these are shown as reported. Choose a type of body to see who was asked, and how often.",
+    "topBodies": "{count} bodies",
+    "topShare": "account for {top} of the {total} requests — {pct}%",
+    "countOf": "{count} of {total}",
+    "munText": "are municipalities, together reporting only {requests} requests",
+    "fullText": "say they answered every single request",
+    "pickType": "Pick a type of body",
+    "allBodies": "All bodies",
+    "typeCount": "{count} bodies · {requests} requests",
+    "typeCount_one": "{count} body · {requests} requests",
+    "tableNote": "All figures are as each body reported them to the Commission: how many requests it received, how many it says it answered, and that as a percentage. Gherbal sent none of these requests, so there is nothing of ours to compare them with.",
+    "noMatch": "No body matches",
+    "matchCount": "{matched} of {count} bodies match",
+    "matchCount_one": "{matched} of {count} body match",
+    "tableLabel": "Bodies asked only by others",
+    "colReceived": "Requests received",
+    "colAnswered": "Says it answered",
+    "colRate": "Answer rate",
+    "received": " received",
+    "answered": " answered",
+    "empty": "No body name matches “{query}”. Try fewer letters, or pick “All bodies” above.",
+    "showFewer": "Show fewer",
+    "showAll": "Show all {count}"
+  },
+
+  "nofile": {
+    "title": "No file at the Commission",
+    "subtitle": "The Commission has no record of these {bodies} bodies under any name, so they cannot be compared. They include customs, the national lottery and the land registry. Gherbal sent them {requests} requests. Their absence shows gaps in the Commission’s own list.",
+    "card": "{requests} requests · {answered} answered",
+    "abolished": " · abolished"
+  },
+
+  "caseFile": {
+    "close": "Close",
+    "noFile": "No file",
+    "nothing": "Nothing",
+    "reported": "Requests reported to the Commission",
+    "saysAnswered": " · says it answered {pct}%",
+    "sent": "Requests sent by Gherbal · {pct}% answered",
+    "refused": " · {n} refused",
+    "howSent": "How Gherbal's requests were sent",
+    "records": "Gherbal keeps {count} separate records for this body",
+    "recordSent": "sent · {answered} answered",
+    "diffNoFile": "The Commission has no file for this body, so none of Gherbal's {n} requests appear in its figures.",
+    "diffMissing": "{n} of Gherbal's requests are missing from what it reported.",
+    "diffMore": "It reported {n} more than Gherbal sent — most likely requests from other people.",
+    "diffMatch": "Its number matches Gherbal's exactly."
+  },
+
+  "footer": {
+    "sourceLabel": "Source.",
+    "source": "{commission}, {dashboard} ({url}), {year}",
+    "registerRead": ", register read {date}",
+    "gherbalRecords": "; {gherbal} request records.",
+    "method": "Gherbal's number for each body counts every request it sent there — through its yearly round, its hotline, its campaigns and its tender requests on Monaqasa. A request counts as \"answered\" when the body handed over the information, fully or in part. Being sent elsewhere, being refused, or Gherbal finding the document on its own does not count as an answer.",
+    "publishedOn": "Data as published on",
+    "commissionName": "National Anti-Corruption Commission",
+    "dashboardName": "access-to-information dashboard",
+    "gherbalName": "Gherbal Initiative"
+  }
+}

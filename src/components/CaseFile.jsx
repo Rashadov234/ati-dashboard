@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Logo } from './Logo.jsx';
-import { REQUEST_DOORS, STATUS_LABELS } from '../data/constants.js';
+import { REQUEST_DOORS } from '../data/constants.js';
+import { useT } from '../i18n/i18n.js';
 import { formatNumber, percent } from '../utils/format.js';
 import './CaseFile.css';
 
@@ -43,6 +44,7 @@ export function CaseFile({ body, isOpen, onClose }) {
 }
 
 function CaseFileContent({ body, closeButton, onClose }) {
+  const t = useT();
   const doors = REQUEST_DOORS.map((door) => ({ ...door, count: body.requestsByDoor[door.key] })).filter(
     (door) => door.count > 0,
   );
@@ -65,9 +67,9 @@ function CaseFileContent({ body, closeButton, onClose }) {
               {body.gherbalRecordName}
             </div>
           )}
-          <span className={`chip c-${body.status}`}>{STATUS_LABELS[body.status]}</span>
+          <span className={`chip c-${body.status}`}>{t(`status.${body.status}`)}</span>
         </div>
-        <button ref={closeButton} type="button" className="x" aria-label="Close" onClick={onClose}>
+        <button ref={closeButton} type="button" className="x" aria-label={t('caseFile.close')} onClick={onClose}>
           ×
         </button>
       </div>
@@ -75,28 +77,32 @@ function CaseFileContent({ body, closeButton, onClose }) {
       <div className="pst">
         <div>
           <b style={{ color: 'var(--theirs)' }}>
-            {body.status === 'nofile' ? 'No file' : body.declaredRequests == null ? 'Nothing' : formatNumber(body.declaredRequests)}
+            {body.status === 'nofile'
+              ? t('caseFile.noFile')
+              : body.declaredRequests == null
+                ? t('caseFile.nothing')
+                : formatNumber(body.declaredRequests)}
           </b>
           <span>
-            Requests reported to the Commission
-            {declaredAnswerRate != null && ` · says it answered ${declaredAnswerRate}%`}
+            {t('caseFile.reported')}
+            {declaredAnswerRate != null && t('caseFile.saysAnswered', { pct: declaredAnswerRate })}
           </span>
         </div>
         <div>
           <b style={{ color: 'var(--accent)' }}>{formatNumber(body.filedRequests)}</b>
           <span>
-            Requests sent by Gherbal · {gherbalAnswerRate}% answered
-            {body.refused ? ` · ${body.refused} refused` : ''}
+            {t('caseFile.sent', { pct: gherbalAnswerRate })}
+            {body.refused ? t('caseFile.refused', { n: body.refused }) : ''}
           </span>
         </div>
       </div>
 
       <DifferenceLine difference={difference} status={body.status} />
 
-      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)' }}>How Gherbal's requests were sent</div>
+      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)' }}>{t('caseFile.howSent')}</div>
       <div className="doors">
         {doors.map((door) => (
-          <div key={door.key} style={{ flex: door.count, background: door.color }} title={`${door.label}: ${door.count}`}>
+          <div key={door.key} style={{ flex: door.count, background: door.color }} title={`${t(`route.${door.key}`)}: ${door.count}`}>
             {door.count}
           </div>
         ))}
@@ -105,7 +111,7 @@ function CaseFileContent({ body, closeButton, onClose }) {
         {doors.map((door) => (
           <span key={door.key}>
             <i style={{ background: door.color }} />
-            {door.label}
+            {t(`route.${door.key}`)}
           </span>
         ))}
       </div>
@@ -113,14 +119,14 @@ function CaseFileContent({ body, closeButton, onClose }) {
       {body.mergedRecords.length > 0 && (
         <>
           <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)', marginTop: 12 }}>
-            Gherbal keeps {body.mergedRecords.length} separate records for this body
+            {t('caseFile.records', { count: body.mergedRecords.length })}
           </div>
           <ul className="mem">
             {body.mergedRecords.map((record) => (
               <li key={record.name}>
                 <span className="ar">{record.name}</span>
                 <span>
-                  <b>{record.filed}</b> sent · {record.answered} answered
+                  <b>{record.filed}</b> {t('caseFile.recordSent', { answered: record.answered })}
                 </span>
               </li>
             ))}
@@ -133,12 +139,13 @@ function CaseFileContent({ body, closeButton, onClose }) {
 
 /** One line comparing the body's declaration with what Gherbal filed. */
 function DifferenceLine({ difference, status }) {
+  const t = useT();
   const style = { margin: '0 0 8px', fontWeight: 700 };
 
   if (status === 'nofile') {
     return (
       <p style={{ ...style, color: 'var(--silent)' }}>
-        The Commission has no file for this body, so none of Gherbal's {formatNumber(-difference)} requests appear in its figures.
+        {t('caseFile.diffNoFile', { n: formatNumber(-difference) })}
       </p>
     );
   }
@@ -146,14 +153,14 @@ function DifferenceLine({ difference, status }) {
   if (difference < 0) {
     return (
       <p style={{ ...style, color: 'var(--silent)' }}>
-        {formatNumber(-difference)} of Gherbal's requests are missing from what it reported.
+        {t('caseFile.diffMissing', { n: formatNumber(-difference) })}
       </p>
     );
   }
   if (difference > 0) {
     return (
-      <p style={{ ...style, color: '#7a68b8' }}>It reported {formatNumber(difference)} more than Gherbal sent — most likely requests from other people.</p>
+      <p style={{ ...style, color: '#7a68b8' }}>{t('caseFile.diffMore', { n: formatNumber(difference) })}</p>
     );
   }
-  return <p style={{ ...style, color: '#2f8a5c' }}>Its number matches Gherbal's exactly.</p>;
+  return <p style={{ ...style, color: '#2f8a5c' }}>{t('caseFile.diffMatch')}</p>;
 }

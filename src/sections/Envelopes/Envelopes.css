@@ -12,7 +12,7 @@
 .tile.dim { opacity: .14; }
 
 /* Group labels above the tiles */
-.glabel { position: absolute; font-weight: 800; font-size: 14px; color: var(--ink); transition: transform .7s cubic-bezier(.5, 0, .2, 1), opacity .4s; line-height: 1.25; }
+.glabel { position: absolute; left: 0; top: 0; font-weight: 800; font-size: 14px; color: var(--ink); transition: transform .7s cubic-bezier(.5, 0, .2, 1), opacity .4s; line-height: 1.25; }
 .glabel span { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); }
 .glabel i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 6px; vertical-align: 1px; }
 

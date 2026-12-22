@@ -6,14 +6,16 @@ import { formatNumber as n } from '../../utils/format.js';
  * Each letter (one Gherbal request) carries a key for both views:
  *   letter.post  which box it goes to when sorted by what the body declared
  *   letter.door  which box it goes to when sorted by how it was sent
+ *
+ * Box names are in src/i18n: letters.box.<key> (post) and route.<key> (door).
  */
 export const MAILBOXES = {
   post: [
-    { key: 'declared', label: 'To bodies that gave a number', color: '#0c9fc1' },
-    { key: 'silent', label: 'To bodies that reported nothing', color: '#c25b5b' },
-    { key: 'nofile', label: 'To bodies with no file at the Commission', color: '#e0a030' },
+    { key: 'declared', labelKey: 'letters.box.declared', color: '#0c9fc1' },
+    { key: 'silent', labelKey: 'letters.box.silent', color: '#c25b5b' },
+    { key: 'nofile', labelKey: 'letters.box.nofile', color: '#e0a030' },
   ],
-  door: REQUEST_DOORS.map(({ key, label, color }) => ({ key, label, color })),
+  door: REQUEST_DOORS.map(({ key, color }) => ({ key, labelKey: `route.${key}`, color })),
 };
 
 /**
@@ -21,12 +23,17 @@ export const MAILBOXES = {
  *
  * @param view     'post' | 'door'
  * @param figures  data.figures
+ * @param t        the translate function from useT()
  */
-export function viewNote(view, figures) {
+export function viewNote(view, figures, t) {
   if (view === 'post') {
-    return `${n(figures.unreportedRequests)} of ${n(figures.requestsAll)} requests — ${figures.unreportedShare}% of everything Gherbal sent — went to bodies that told the Commission nothing, or that the Commission has no file for. None of these requests appear in the Commission’s figures.`;
+    return t('letters.notePost', {
+      unreported: n(figures.unreportedRequests),
+      requests: n(figures.requestsAll),
+      pct: figures.unreportedShare,
+    });
   }
-  return `Gherbal sends requests four ways: a yearly round of requests to public bodies, a hotline where citizens ask for help, issue-based campaigns, and requests for public tender documents through its Monaqasa platform. ${figures.tenderShare}% were tender requests. All four are information requests under the same law, so all of them should have been reported.`;
+  return t('letters.noteDoor', { pct: figures.tenderShare });
 }
 
 /** One letter per Gherbal request, in random order so the boxes fill evenly. */

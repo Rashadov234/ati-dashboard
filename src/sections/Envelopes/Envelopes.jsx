@@ -3,8 +3,8 @@ import { Logo } from '../../components/Logo.jsx';
 import { Section } from '../../components/Section.jsx';
 import { ToggleGroup } from '../../components/ToggleGroup.jsx';
 import { useTooltip } from '../../components/Tooltip.jsx';
-import { STATUS_LABELS } from '../../data/constants.js';
 import { useDashboardData } from '../../data/DashboardDataContext.js';
+import { useLocale, useT } from '../../i18n/i18n.js';
 import { useElementWidth } from '../../hooks/useElementWidth.js';
 import { formatNumber } from '../../utils/format.js';
 import { bodyInitials, logoSpriteStyle } from '../../utils/logoSprite.js';
@@ -13,18 +13,15 @@ import { ENVELOPE_VIEWS, computeTileLayout } from './tileLayout.js';
 import './Envelopes.css';
 
 /** The three grouping buttons; their counts come from the data. */
-function viewOptions(figures) {
+function viewOptions(figures, t) {
   return [
-    { value: 'all', label: `All ${formatNumber(figures?.bodiesAll)} together` },
-    { value: 'said', label: 'Sort by what they reported' },
-    { value: 'split', label: `Split the ${formatNumber(figures?.gaveANumber)} that gave a number` },
+    { value: 'all', label: t('envelopes.viewAll', { bodies: formatNumber(figures?.bodiesAll) }) },
+    { value: 'said', label: t('envelopes.viewSaid') },
+    { value: 'split', label: t('envelopes.viewSplit', { count: formatNumber(figures?.gaveANumber) }) },
   ];
 }
 
-const DISPLAY_OPTIONS = [
-  { value: 'cards', label: 'Cards' },
-  { value: 'table', label: 'Table' },
-];
+const DISPLAY_OPTIONS = ['cards', 'table']; // labels: envelopes.cards / envelopes.table
 
 /**
  * "The bodies we sent requests to": one logo tile per body Gherbal wrote to. The tiles slide
@@ -39,6 +36,7 @@ const DISPLAY_OPTIONS = [
  */
 export function Envelopes({ mode, onModeChange, onOpenBody, loadFailed }) {
   const data = useDashboardData();
+  const t = useT();
   const [display, setDisplay] = useState('cards');
   const [search, setSearch] = useState('');
 
@@ -64,23 +62,23 @@ export function Envelopes({ mode, onModeChange, onOpenBody, loadFailed }) {
   return (
     <Section
       id="envelopes"
-      title={`The ${formatNumber(data?.figures.bodiesAll)} bodies we sent requests to`}
-      subtitle="Each tile is a public body Gherbal sent at least one request to. Sort them by what they told the Commission, then split up the ones that gave a number. Hover over a tile to see its name; click it for full details. Prefer a list? Switch to the table."
+      title={t('envelopes.title', { bodies: formatNumber(data?.figures.bodiesAll) })}
+      subtitle={t('envelopes.subtitle')}
     >
       <div className="env-controls">
-        <ToggleGroup options={viewOptions(data?.figures)} value={mode} onChange={onModeChange} />
+        <ToggleGroup options={viewOptions(data?.figures, t)} value={mode} onChange={onModeChange} />
         <div className="fview">
-          <span className="fview-label">View</span>
-          <div className="viewswitch" role="group" aria-label="Show as cards or table">
+          <span className="fview-label">{t('envelopes.display')}</span>
+          <div className="viewswitch" role="group" aria-label={t('envelopes.displayLabel')}>
             {DISPLAY_OPTIONS.map((option) => (
               <button
-                key={option.value}
+                key={option}
                 type="button"
-                className={option.value === display ? 'on' : undefined}
-                aria-pressed={option.value === display}
-                onClick={() => setDisplay(option.value)}
+                className={option === display ? 'on' : undefined}
+                aria-pressed={option === display}
+                onClick={() => setDisplay(option)}
               >
-                {option.label}
+                {t(`envelopes.${option}`)}
               </button>
             ))}
           </div>
@@ -90,21 +88,24 @@ export function Envelopes({ mode, onModeChange, onOpenBody, loadFailed }) {
       <div className="env-search">
         <input
           type="search"
-          placeholder="Search by body name…"
-          aria-label="Search bodies by name"
+          placeholder={t('common.searchByName')}
+          aria-label={t('common.searchByNameLabel')}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
         {matchingNames && (
           <span className="env-search-count">
             {matchingNames.size === 0
-              ? 'No body matches'
-              : `${matchingNames.size} of ${bodies.length} bodies match${display === 'cards' ? ' (the others are faded)' : ''}`}
+              ? t('envelopes.noMatch')
+              : t(display === 'cards' ? 'envelopes.matchCountFaded' : 'envelopes.matchCount', {
+                  count: matchingNames.size,
+                  total: bodies.length,
+                })}
           </span>
         )}
       </div>
 
-      {loadFailed && <div className="card env">The data could not load.</div>}
+      {loadFailed && <div className="card env">{t('common.loadFailed')}</div>}
       {data &&
         (display === 'cards' ? (
           <TileField bodies={bodies} mode={mode} sprite={data.logoSprite} matchingNames={matchingNames} onOpenBody={onOpenBody} />
@@ -113,9 +114,10 @@ export function Envelopes({ mode, onModeChange, onOpenBody, loadFailed }) {
         ))}
 
       <p className="note">
-        The Commission counts each ministry as one body, while Gherbal keeps a separate record for each department inside it. To
-        compare like with like, Gherbal's {formatNumber(data?.figures.gherbalRecords)} records are grouped into these{' '}
-        {formatNumber(data?.figures.bodiesAll)} bodies.
+        {t('envelopes.note', {
+          records: formatNumber(data?.figures.gherbalRecords),
+          bodies: formatNumber(data?.figures.bodiesAll),
+        })}
       </p>
     </Section>
   );
@@ -128,6 +130,9 @@ export function Envelopes({ mode, onModeChange, onOpenBody, loadFailed }) {
 function TileField({ bodies, mode, sprite, matchingNames, onOpenBody }) {
   const fieldRef = useRef(null);
   const fieldWidth = useElementWidth(fieldRef);
+  // Arabic reads right to left, so the layout is mirrored: x is measured from the right edge.
+  const isRightToLeft = useLocale() === 'ar';
+  const placeX = (x, width) => (isRightToLeft ? fieldWidth - x - width : x);
 
   const layout = useMemo(
     () => (fieldWidth ? computeTileLayout(bodies, mode, fieldWidth) : null),
@@ -146,14 +151,14 @@ function TileField({ bodies, mode, sprite, matchingNames, onOpenBody }) {
             <BodyTile
               key={body.name}
               body={body}
-              position={layout.positions[index]}
+              position={{ x: placeX(layout.positions[index].x, layout.tileSize), y: layout.positions[index].y }}
               tileSize={layout.tileSize}
               sprite={sprite}
               isDimmed={matchingNames != null && !matchingNames.has(body.name)}
               onOpen={onOpenBody}
             />
           ))}
-        {layout && <GroupLabels groups={layout.groups} />}
+        {layout && <GroupLabels groups={layout.groups.map((group) => ({ ...group, x: placeX(group.x, group.labelWidth) }))} />}
       </div>
     </div>
   );
@@ -164,6 +169,7 @@ function TileField({ bodies, mode, sprite, matchingNames, onOpenBody }) {
  * (each group under a heading row with its colour and count).
  */
 function BodyTable({ bodies, mode, matchingNames, query, onOpenBody }) {
+  const t = useT();
   const groups = useMemo(() => {
     const views = ENVELOPE_VIEWS[mode];
     const grouped = views.map((group) => ({ ...group, bodies: [] }));
@@ -188,18 +194,18 @@ function BodyTable({ bodies, mode, matchingNames, query, onOpenBody }) {
       <table className="env-table">
         <thead>
           <tr>
-            <th aria-label="Logo" />
-            <th>Body</th>
-            <th className="num">Reported to the Commission</th>
-            <th className="num">Sent by Gherbal</th>
-            <th>Status</th>
+            <th aria-label={t('envelopes.logo')} />
+            <th>{t('common.body')}</th>
+            <th className="num">{t('common.reportedToCommission')}</th>
+            <th className="num">{t('common.sentByGherbal')}</th>
+            <th>{t('common.status')}</th>
           </tr>
         </thead>
         {groups.length === 0 && (
           <tbody>
             <tr>
               <td colSpan={5} className="env-empty">
-                No body name matches “{query}”. Try fewer letters.
+                {t('envelopes.emptyTable', { query })}
               </td>
             </tr>
           </tbody>
@@ -210,9 +216,11 @@ function BodyTable({ bodies, mode, matchingNames, query, onOpenBody }) {
               <tr className="env-group">
                 <th colSpan={5} scope="rowgroup">
                   <i style={{ background: group.color }} />
-                  {group.label}{' '}
+                  {t(`envelopes.group.${group.key}`)}{' '}
                   <span>
-                    · {matchingNames ? `${group.bodies.length} of ${group.total}` : group.total} bodies
+                    {matchingNames
+                      ? t('envelopes.groupCountFiltered', { count: group.bodies.length, total: group.total })
+                      : t('envelopes.groupCount', { count: group.total })}
                   </span>
                 </th>
               </tr>
@@ -228,9 +236,10 @@ function BodyTable({ bodies, mode, matchingNames, query, onOpenBody }) {
 }
 
 function BodyTableRow({ body, onOpen }) {
+  const t = useT();
   let reported;
-  if (body.status === 'nofile') reported = <span className="env-muted">no file</span>;
-  else if (body.declaredRequests == null) reported = <span className="env-nothing">nothing</span>;
+  if (body.status === 'nofile') reported = <span className="env-muted">{t('common.noFile')}</span>;
+  else if (body.declaredRequests == null) reported = <span className="env-nothing">{t('common.nothing')}</span>;
   else reported = formatNumber(body.declaredRequests);
 
   const open = () => onOpen(body);
@@ -252,14 +261,14 @@ function BodyTableRow({ body, onOpen }) {
       <td className="env-name ar">{body.name}</td>
       <td className="num">
         {reported}
-        {body.declaredAnswered != null && <small>{formatNumber(body.declaredAnswered)} answered</small>}
+        {body.declaredAnswered != null && <small>{t('common.answered', { n: formatNumber(body.declaredAnswered) })}</small>}
       </td>
       <td className="num">
         {formatNumber(body.filedRequests)}
-        <small>{formatNumber(body.filedAnswered)} answered</small>
+        <small>{t('common.answered', { n: formatNumber(body.filedAnswered) })}</small>
       </td>
       <td>
-        <span className={`chip c-${body.status}`}>{STATUS_LABELS[body.status]}</span>
+        <span className={`chip c-${body.status}`}>{t(`status.${body.status}`)}</span>
       </td>
     </tr>
   );
@@ -267,15 +276,20 @@ function BodyTableRow({ body, onOpen }) {
 
 function BodyTile({ body, position, tileSize, sprite, isDimmed, onOpen }) {
   const tooltip = useTooltip();
+  const t = useT();
   const hasLogo = body.logoIndex >= 0;
 
   const declaredText =
-    body.status === 'nofile' ? 'no file' : body.declaredRequests == null ? 'nothing' : formatNumber(body.declaredRequests);
+    body.status === 'nofile'
+      ? t('common.noFile')
+      : body.declaredRequests == null
+        ? t('common.nothing')
+        : formatNumber(body.declaredRequests);
   const tooltipContent = (
     <>
       <b className="ar">{body.name}</b>
       <br />
-      Reported to the Commission: {declaredText} · Sent by Gherbal: {formatNumber(body.filedRequests)}
+      {t('envelopes.tooltip', { reported: declaredText, sent: formatNumber(body.filedRequests) })}
     </>
   );
 
@@ -303,6 +317,7 @@ function BodyTile({ body, position, tileSize, sprite, isDimmed, onOpen }) {
 
 /** Colour swatch, count and name above each group of tiles. */
 function GroupLabels({ groups }) {
+  const t = useT();
 
   return (
     <div>
@@ -314,7 +329,7 @@ function GroupLabels({ groups }) {
         >
           <i style={{ background: group.color }} />
           {`${group.count} · `}
-          {group.label}
+          {t(`envelopes.group.${group.key}`)}
           <span />
         </div>
       ))}

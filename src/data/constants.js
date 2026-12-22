@@ -1,14 +1,12 @@
 /**
- * Labels and groupings shared by several sections. The values themselves
- * live in reference.json; this module only shapes them for the code.
+ * Keys and groupings shared by several sections. The values themselves live
+ * in reference.json; their labels, in each language, live in src/i18n
+ * (status.<key>, route.<key>, bodyType.<key>).
  */
 import reference from './reference.json';
 
-/** Body statuses in display order: [{ key, label, gaveANumber }]. */
+/** Body statuses in display order: [{ key, gaveANumber }]. */
 export const STATUSES = reference.statuses;
-
-/** What each body status means, as shown on chips and in the case file. */
-export const STATUS_LABELS = Object.fromEntries(STATUSES.map((status) => [status.key, status.label]));
 
 /** Statuses of bodies that gave the Commission a number. */
 export const DECLARED_STATUSES = STATUSES.filter((status) => status.gaveANumber).map((status) => status.key);
@@ -17,8 +15,13 @@ export function hasDeclaredANumber(body) {
   return DECLARED_STATUSES.includes(body.status);
 }
 
-/** The four ways ("doors") a Gherbal request reached a body, with their colours: [{ key, label, color }]. */
+/** The four ways ("doors") a Gherbal request reached a body, with their colours: [{ key, color }]. */
 export const REQUEST_DOORS = reference.requestRoutes;
 
-/** Where the figures come from (names, links, the Commission dashboard's year). */
+/** Where the figures come from (links, the Commission dashboard's year). */
 export const SOURCES = reference.sources;
+
+/** Link to Gherbal's own dashboard, in the given language. */
+export function gherbalDashboardUrl(locale) {
+  return SOURCES.gherbal.dashboardUrl.replace('{locale}', locale);
+}

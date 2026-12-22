@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { CaseFile } from './components/CaseFile.jsx';
 import { ChartLinks } from './components/ChartLinks.jsx';
 import { Crumbs } from './components/Crumbs.jsx';
@@ -7,8 +7,9 @@ import { Hero } from './components/Hero.jsx';
 import { TooltipProvider } from './components/Tooltip.jsx';
 import { DashboardDataContext } from './data/DashboardDataContext.js';
 import { useAtiData } from './data/useAtiData.js';
-import { SITE_TITLE, SUB_PAGES } from './pages.js';
-import { usePathname } from './router.jsx';
+import { LOCALES, LocaleContext, translate } from './i18n/i18n.js';
+import { SUB_PAGES } from './pages.js';
+import { parsePath, usePathname } from './router.jsx';
 import { AskedByOthers } from './sections/AskedByOthers/AskedByOthers.jsx';
 import { Envelopes } from './sections/Envelopes/Envelopes.jsx';
 import { Gaps } from './sections/Gaps/Gaps.jsx';
@@ -20,7 +21,8 @@ import { Sieve } from './sections/Sieve/Sieve.jsx';
 
 /**
  * The site: a home page that tells the story, and four sub-pages for looking
- * things up (see pages.js). Any unknown path shows the home page.
+ * things up (see pages.js), each in English (/en/…) and Arabic (/ar/…).
+ * Any unknown path shows the home page.
  *
  * State kept here (rather than in a section) is state that more than one
  * part of the site changes:
@@ -29,7 +31,7 @@ import { Sieve } from './sections/Sieve/Sieve.jsx';
  */
 export default function App() {
   const { data, error } = useAtiData();
-  const pathname = usePathname();
+  const { locale, page } = parsePath(usePathname());
 
   const [envelopeMode, setEnvelopeMode] = useState('all');
   const [gapMode, setGapMode] = useState('under');
@@ -43,11 +45,23 @@ export default function App() {
   }, []);
   const closeCaseFile = useCallback(() => setIsCaseFileOpen(false), []);
 
-  const subPage = SUB_PAGES.find((page) => page.path === pathname.replace(/\/+$/, ''));
+  const subPage = SUB_PAGES.find((candidate) => candidate.path === page.replace(/\/+$/, ''));
+  const subPageTitle = subPage && translate(locale, `pages.${subPage.key}.title`);
 
-  // Browser-tab title follows the page; a page change closes any open case file.
+  // Language and text direction of the whole document (Arabic reads right to left)
+  useLayoutEffect(() => {
+    document.documentElement.lang = locale;
+    document.documentElement.dir = LOCALES[locale].dir;
+  }, [locale]);
+
+  // Browser-tab title follows the page and language.
   useEffect(() => {
-    document.title = subPage ? `${subPage.title} · ${SITE_TITLE}` : SITE_TITLE;
+    const siteTitle = translate(locale, 'meta.siteTitle');
+    document.title = subPageTitle ? `${subPageTitle} · ${siteTitle}` : siteTitle;
+  }, [locale, subPageTitle]);
+
+  // A page change closes any open case file.
+  useEffect(() => {
     setIsCaseFileOpen(false);
   }, [subPage]);
 
@@ -77,10 +91,11 @@ export default function App() {
   }
 
   return (
+    <LocaleContext.Provider value={locale}>
     <DashboardDataContext.Provider value={data}>
       <TooltipProvider>
         {subPage ? (
-          <Crumbs title={subPage.title} />
+          <Crumbs title={subPageTitle} />
         ) : (
           <>
             <Hero />
@@ -88,12 +103,13 @@ export default function App() {
           </>
         )}
 
-        {/* Keyed by page, so each page starts fresh (animations replay, scroll positions reset) */}
+        {/* Keyed by page (not language), so each page starts fresh while switching language keeps searches and filters */}
         <main key={subPage?.path ?? '/'}>{content}</main>
 
         <Footer />
         <CaseFile body={caseFileBody} isOpen={isCaseFileOpen} onClose={closeCaseFile} />
       </TooltipProvider>
     </DashboardDataContext.Provider>
+    </LocaleContext.Provider>
   );
 }

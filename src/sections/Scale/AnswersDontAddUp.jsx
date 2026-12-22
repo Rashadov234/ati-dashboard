@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { useInViewOnce } from '../../hooks/useInViewOnce.js';
+import { useT } from '../../i18n/i18n.js';
 import { formatNumber as n } from '../../utils/format.js';
 
 /*
@@ -8,31 +9,35 @@ import { formatNumber as n } from '../../utils/format.js';
  *   requests left for every other asker    otherRequests = theirRequests − ourRequests
  *   claimedToOthers − otherRequests = answersBeyondRequests (claimed answers with no request behind them)
  */
-function buildRows(c) {
+function buildRows(c, t) {
   return [
     {
-      label: `Answers they claim (${n(c.theirAnswered)})`,
+      label: t('scale.arith.claimed', { n: n(c.theirAnswered) }),
       segments: [
-        { value: c.ourAnswered, text: `${n(c.ourAnswered)} to Gherbal`, style: { background: 'var(--accent)' } },
-        { value: c.claimedToOthers, text: `${n(c.claimedToOthers)} to everyone else`, style: { background: 'var(--theirs)' } },
+        { value: c.ourAnswered, text: t('scale.arith.toGherbal', { n: n(c.ourAnswered) }), style: { background: 'var(--accent)' } },
+        {
+          value: c.claimedToOthers,
+          text: t('scale.arith.toOthers', { n: n(c.claimedToOthers) }),
+          style: { background: 'var(--theirs)' },
+        },
       ],
     },
     {
-      label: 'Requests from everyone else',
+      label: t('scale.arith.othersRow'),
       transparentTrack: true,
       segments: [
         // Invisible spacer so this row lines up under the "everyone else" segment above
         { value: c.ourAnswered, text: '', style: { background: 'transparent' }, hidden: true },
         {
           value: c.otherRequests,
-          text: `${n(c.otherRequests)} requests (${n(c.theirRequests)} reported − ${n(c.ourRequests)} from Gherbal)`,
+          text: t('scale.arith.otherRequests', { n: n(c.otherRequests), reported: n(c.theirRequests), ours: n(c.ourRequests) }),
           style: { background: 'var(--purple)' },
         },
         {
           value: c.answersBeyondRequests,
-          text: `+${n(c.answersBeyondRequests)}`,
+          text: <bdi dir="ltr">+{n(c.answersBeyondRequests)}</bdi>, // keeps the plus sign in front in Arabic too
           className: 'over',
-          title: 'Claimed answers beyond every other request',
+          title: t('scale.arith.beyondTitle'),
         },
       ],
     },
@@ -44,12 +49,13 @@ function buildRows(c) {
 export function AnswersDontAddUp({ compared: c }) {
   const boxRef = useRef(null);
   const isRevealed = useInViewOnce(boxRef, 0.6);
+  const t = useT();
 
   return (
     <div ref={boxRef} className={isRevealed ? 'card arith go' : 'card arith'}>
-      <h3 style={{ fontSize: 17 }}>The answers don't add up</h3>
+      <h3 style={{ fontSize: 17 }}>{t('scale.arith.title')}</h3>
 
-      {buildRows(c).map((row) => (
+      {buildRows(c, t).map((row) => (
         <div key={row.label} className="arow">
           <span>{row.label}</span>
           <div className="stack" style={row.transparentTrack ? { background: 'transparent' } : undefined}>
@@ -69,9 +75,12 @@ export function AnswersDontAddUp({ compared: c }) {
       ))}
 
       <p className="verdict">
-        Take away Gherbal’s {n(c.ourAnswered)} answers and these bodies still claim {n(c.claimedToOthers)} answers to other people.
-        But by their own count, other people sent them only {n(c.otherRequests)} requests. That is {n(c.answersBeyondRequests)} more
-        answers than there were requests to answer. The numbers cannot both be right.
+        {t('scale.arith.verdict', {
+          ours: n(c.ourAnswered),
+          claimed: n(c.claimedToOthers),
+          others: n(c.otherRequests),
+          beyond: n(c.answersBeyondRequests),
+        })}
       </p>
     </div>
   );

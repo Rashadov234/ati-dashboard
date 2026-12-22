@@ -200,12 +200,12 @@ export class SieveAnimation {
         key: 'stillIn',
         count: this.dots.filter((dot) => this.isStillIn(dot)).length,
         color: COLORS.stillIn,
-        label: step === 0 ? 'must follow the law' : 'still counted',
+        labelKey: step === 0 ? 'stillIn0' : 'stillIn',
       });
     } else {
       topPiles.push(
-        { key: 'gherbal', count: c.askedByGherbal, color: COLORS.gherbal, label: 'Gherbal asked them' },
-        { key: 'others', count: c.askedOnlyByOthers, color: COLORS.others, label: 'only others asked' },
+        { key: 'gherbal', count: c.askedByGherbal, color: COLORS.gherbal, labelKey: 'gherbal' },
+        { key: 'others', count: c.askedOnlyByOthers, color: COLORS.others, labelKey: 'others' },
       );
     }
 
@@ -218,7 +218,7 @@ export class SieveAnimation {
         key: 'neverFilled',
         count: step === 4 ? neverFilledCount - c.silentFromNeverFilled : neverFilledCount,
         color: COLORS.neverFilled,
-        label: 'never filled the questionnaire',
+        labelKey: 'neverFilled',
       });
     }
     if (step >= 2) {
@@ -226,11 +226,11 @@ export class SieveAnimation {
         key: 'filledNone',
         count: step === 4 ? filledNoneCount - c.silentFromFilledNone : filledNoneCount,
         color: COLORS.filledNone,
-        label: 'filled it in, reported no requests',
+        labelKey: 'filledNone',
       });
     }
     if (step === 4) {
-      bottomPiles.push({ key: 'silent', count: c.silentFromNeverFilled + c.silentFromFilledNone, color: COLORS.silent, label: 'silent, though we wrote' });
+      bottomPiles.push({ key: 'silent', count: c.silentFromNeverFilled + c.silentFromFilledNone, color: COLORS.silent, labelKey: 'silent' });
     }
 
     const topColumns = splitIntoColumns(topPiles, this.width, PILE_GAP * 2);

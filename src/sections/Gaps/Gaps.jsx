@@ -4,18 +4,15 @@ import { Section } from '../../components/Section.jsx';
 import { ToggleGroup } from '../../components/ToggleGroup.jsx';
 import { useDashboardData } from '../../data/DashboardDataContext.js';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
+import { useT } from '../../i18n/i18n.js';
 import { formatNumber } from '../../utils/format.js';
 import { matchesSearch } from '../../utils/search.js';
 import './Gaps.css';
 
 /** The three tabs; each count comes from the data. */
-function tabOptions(statusCounts) {
+function tabOptions(statusCounts, t) {
   const count = (status) => (statusCounts ? ` (${formatNumber(statusCounts[status])})` : '');
-  return [
-    { value: 'under', label: `Reported fewer${count('under')}` },
-    { value: 'none', label: `Reported nothing${count('none')}` },
-    { value: 'nofile', label: `No file at the Commission${count('nofile')}` },
-  ];
+  return ['under', 'none', 'nofile'].map((status) => ({ value: status, label: `${t(`status.${status}`)}${count(status)}` }));
 }
 
 const ROWS_SHOWN = 20;
@@ -35,6 +32,7 @@ const declaredMinusFiled = (body) => (body.declaredRequests || 0) - body.filedRe
  */
 export function Gaps({ mode, onModeChange, onOpenBody }) {
   const data = useDashboardData();
+  const t = useT();
   const [search, setSearch] = useState('');
 
   // Every body in the selected tab, biggest gap first
@@ -59,24 +57,24 @@ export function Gaps({ mode, onModeChange, onOpenBody }) {
   return (
     <Section
       id="gaps"
-      title="The biggest gaps"
-      subtitle={`The ${ROWS_SHOWN} bodies in each group whose reported number falls furthest below the number of requests Gherbal sent them. Search to find any body in the group. Click any row for full details.`}
+      title={t('gaps.title')}
+      subtitle={t('gaps.subtitle', { rows: ROWS_SHOWN })}
     >
-      <ToggleGroup options={tabOptions(data?.figures.statusCounts)} value={mode} onChange={onModeChange} />
+      <ToggleGroup options={tabOptions(data?.figures.statusCounts, t)} value={mode} onChange={onModeChange} />
 
       <div className="gsearch">
         <input
           type="search"
-          placeholder="Search by body name…"
-          aria-label="Search bodies by name"
+          placeholder={t('common.searchByName')}
+          aria-label={t('common.searchByNameLabel')}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
         {isSearching && (
           <span className="gsearch-count">
             {rows.length === 0
-              ? 'No body matches in this tab'
-              : `${rows.length} of ${groupBodies.length} bodies in this tab match`}
+              ? t('gaps.searchCountNone')
+              : t('gaps.searchCount', { count: rows.length, total: groupBodies.length })}
           </span>
         )}
       </div>
@@ -85,20 +83,20 @@ export function Gaps({ mode, onModeChange, onOpenBody }) {
         <div className="legend">
           <span>
             <i style={{ background: 'var(--theirs)' }} />
-            Reported to the Commission
+            {t('common.reportedToCommission')}
           </span>
           <span>
             <i style={{ background: 'var(--accent)' }} />
-            Sent by Gherbal
+            {t('common.sentByGherbal')}
           </span>
           <span>
-            <b style={{ color: 'var(--silent)' }}>−n</b> requests missing from their report
+            <b style={{ color: 'var(--silent)' }}>−n</b> {t('gaps.legendMissing')}
           </span>
         </div>
 
         <div>
           {isSearching && rows.length === 0 && (
-            <p className="gempty">No body in this tab matches “{query}”. Try fewer letters, or another tab.</p>
+            <p className="gempty">{t('gaps.empty', { query })}</p>
           )}
           {rows.map((body, index) => (
             // Keyed by tab, so rows replay their entrance when the tab changes
@@ -119,6 +117,7 @@ export function Gaps({ mode, onModeChange, onOpenBody }) {
 
 function GapRow({ body, mode, index, barScale, onOpen }) {
   const reducedMotion = usePrefersReducedMotion();
+  const t = useT();
   // Bars start at zero width and grow once the row is on screen.
   const [hasGrown, setHasGrown] = useState(false);
 
@@ -137,8 +136,8 @@ function GapRow({ body, mode, index, barScale, onOpen }) {
   const filedWidth = (body.filedRequests / barScale) * 100;
 
   let declaredLabel;
-  if (mode === 'nofile') declaredLabel = 'no file';
-  else if (body.declaredRequests == null) declaredLabel = 'reported nothing';
+  if (mode === 'nofile') declaredLabel = t('common.noFile');
+  else if (body.declaredRequests == null) declaredLabel = t('gaps.reportedNothing');
   else declaredLabel = formatNumber(body.declaredRequests);
 
   return (
@@ -155,10 +154,13 @@ function GapRow({ body, mode, index, barScale, onOpen }) {
           <em>{declaredLabel}</em>
         </span>
         <span className="gb m" style={{ width: hasGrown ? `${filedWidth}%` : undefined }}>
-          <em>{formatNumber(body.filedRequests)} sent</em>
+          <em>{t('gaps.sent', { n: formatNumber(body.filedRequests) })}</em>
         </span>
       </span>
-      <span className="gnum">−{formatNumber(-declaredMinusFiled(body))}</span>
+      <span className="gnum">
+        {/* bdi keeps the minus sign in front of the number in Arabic too */}
+        <bdi dir="ltr">−{formatNumber(-declaredMinusFiled(body))}</bdi>
+      </span>
     </button>
   );
 }

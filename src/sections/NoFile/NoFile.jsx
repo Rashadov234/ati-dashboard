@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Logo } from '../../components/Logo.jsx';
 import { Section } from '../../components/Section.jsx';
 import { useDashboardData } from '../../data/DashboardDataContext.js';
+import { useT } from '../../i18n/i18n.js';
 import { formatNumber } from '../../utils/format.js';
 import './NoFile.css';
 
@@ -13,6 +14,7 @@ import './NoFile.css';
  */
 export function NoFile({ onOpenBody }) {
   const data = useDashboardData();
+  const t = useT();
 
   const bodies = useMemo(
     () =>
@@ -25,8 +27,11 @@ export function NoFile({ onOpenBody }) {
   return (
     <Section
       id="ghosts"
-      title="No file at the Commission"
-      subtitle={`The Commission has no record of these ${formatNumber(data?.figures.noFileBodies)} bodies under any name, so they cannot be compared. They include customs, the national lottery and the land registry. Gherbal sent them ${formatNumber(data?.figures.noFileRequests)} requests. Their absence shows gaps in the Commission’s own list.`}
+      title={t('nofile.title')}
+      subtitle={t('nofile.subtitle', {
+        bodies: formatNumber(data?.figures.noFileBodies),
+        requests: formatNumber(data?.figures.noFileRequests),
+      })}
     >
       <div className="ghosts">
         {bodies.map((body) => (
@@ -35,8 +40,8 @@ export function NoFile({ onOpenBody }) {
             <div>
               <b className="ar">{body.name}</b>
               <span>
-                {formatNumber(body.filedRequests)} requests · {formatNumber(body.filedAnswered)} answered
-                {body.isAbolished ? ' · abolished' : ''}
+                {t('nofile.card', { requests: formatNumber(body.filedRequests), answered: formatNumber(body.filedAnswered) })}
+                {body.isAbolished ? t('nofile.abolished') : ''}
               </span>
             </div>
           </button>

@@ -2,28 +2,23 @@ import { useMemo, useState } from 'react';
 import { Logo } from '../../components/Logo.jsx';
 import { Section } from '../../components/Section.jsx';
 import { ToggleGroup } from '../../components/ToggleGroup.jsx';
-import { STATUS_LABELS } from '../../data/constants.js';
+import { STATUSES } from '../../data/constants.js';
 import { useDashboardData } from '../../data/DashboardDataContext.js';
+import { useT } from '../../i18n/i18n.js';
 import { formatNumber } from '../../utils/format.js';
 import './Ledger.css';
 
-const FILTER_OPTIONS = [
-  { value: 'all', label: 'All' },
-  { value: 'none', label: 'Reported nothing' },
-  { value: 'under', label: 'Reported fewer' },
-  { value: 'over', label: 'Reported more' },
-  { value: 'agree', label: 'Numbers match' },
-  { value: 'nofile', label: 'No file at the Commission' },
-];
+/** "All", then one filter per status. */
+const FILTERS = ['all', ...STATUSES.map((status) => status.key)];
 
 /** Sort options: each maps a body to a number, sorted from smallest to largest. */
 const SORT_OPTIONS = [
-  { value: 'filed', label: 'Most requests from Gherbal', sortKey: (body) => -body.filedRequests },
-  { value: 'gap', label: 'Most requests missing', sortKey: (body) => (body.declaredRequests || 0) - body.filedRequests },
-  { value: 'declared', label: 'Most requests reported', sortKey: (body) => -(body.declaredRequests || 0) },
+  { value: 'filed', labelKey: 'ledger.sortFiled', sortKey: (body) => -body.filedRequests },
+  { value: 'gap', labelKey: 'ledger.sortGap', sortKey: (body) => (body.declaredRequests || 0) - body.filedRequests },
+  { value: 'declared', labelKey: 'ledger.sortDeclared', sortKey: (body) => -(body.declaredRequests || 0) },
   {
     value: 'rate',
-    label: 'Answered fewest of Gherbal’s requests (%)',
+    labelKey: 'ledger.sortRate',
     sortKey: (body) => (body.filedRequests ? body.filedAnswered / body.filedRequests : 1),
   },
 ];
@@ -43,6 +38,7 @@ function searchableText(body) {
  */
 export function Ledger({ onOpenBody }) {
   const data = useDashboardData();
+  const t = useT();
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('filed');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -58,35 +54,37 @@ export function Ledger({ onOpenBody }) {
       .sort((a, b) => sortKey(a) - sortKey(b));
   }, [data, search, sortBy, statusFilter]);
 
-  const filterOptionsWithCounts = useMemo(() => {
-    if (!data) return FILTER_OPTIONS;
-    return FILTER_OPTIONS.map((option) => {
-      const count =
-        option.value === 'all' ? data.bodies.length : data.bodies.filter((body) => body.status === option.value).length;
-      return { ...option, label: `${option.label} (${count})` };
-    });
-  }, [data]);
+  const filterOptionsWithCounts = useMemo(
+    () =>
+      FILTERS.map((value) => {
+        const label = value === 'all' ? t('ledger.filterAll') : t(`status.${value}`);
+        if (!data) return { value, label };
+        const count = value === 'all' ? data.bodies.length : data.bodies.filter((body) => body.status === value).length;
+        return { value, label: `${label} (${count})` };
+      }),
+    [data, t],
+  );
 
   return (
     <Section
       id="ledger"
-      title={`All ${formatNumber(data?.figures.bodiesAll)} bodies, one by one`}
-      subtitle="Every body Gherbal sent requests to: what it reported to the Commission, and what Gherbal sent it. Search, filter or sort, and click any body for full details."
+      title={t('ledger.title', { bodies: formatNumber(data?.figures.bodiesAll) })}
+      subtitle={t('ledger.subtitle')}
     >
       <ToggleGroup options={filterOptionsWithCounts} value={statusFilter} onChange={setStatusFilter} />
 
       <div className="ltools">
         <input
           type="search"
-          placeholder="Search a body…"
-          aria-label="Search bodies"
+          placeholder={t('ledger.search')}
+          aria-label={t('ledger.searchLabel')}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
-        <select aria-label="Sort" value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
+        <select aria-label={t('ledger.sort')} value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
           {SORT_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
-              {option.label}
+              {t(option.labelKey)}
             </option>
           ))}
         </select>
@@ -97,10 +95,10 @@ export function Ledger({ onOpenBody }) {
           <>
             <div className="lrow lhead">
               <span />
-              <span>Body</span>
-              <span className="n">Reported</span>
-              <span className="n">Sent by Gherbal</span>
-              <span className="ck">Status</span>
+              <span>{t('common.body')}</span>
+              <span className="n">{t('ledger.reported')}</span>
+              <span className="n">{t('common.sentByGherbal')}</span>
+              <span className="ck">{t('common.status')}</span>
             </div>
             {rows.map((body) => (
               <LedgerRow key={body.name} body={body} onOpen={onOpenBody} />
@@ -109,15 +107,16 @@ export function Ledger({ onOpenBody }) {
         )}
       </div>
 
-      <p className="note">{data ? `Showing ${rows.length} of ${data.bodies.length} bodies.` : ''}</p>
+      <p className="note">{data ? t('ledger.showing', { count: rows.length, total: data.bodies.length }) : ''}</p>
     </Section>
   );
 }
 
 function LedgerRow({ body, onOpen }) {
+  const t = useT();
   let declared;
   if (body.status === 'nofile') declared = '—';
-  else if (body.declaredRequests == null) declared = <span style={{ color: 'var(--silent)' }}>nothing</span>;
+  else if (body.declaredRequests == null) declared = <span style={{ color: 'var(--silent)' }}>{t('common.nothing')}</span>;
   else declared = formatNumber(body.declaredRequests);
 
   return (
@@ -128,14 +127,14 @@ function LedgerRow({ body, onOpen }) {
       </span>
       <span className="n">
         {declared}
-        {body.declaredAnswered != null && <small>{formatNumber(body.declaredAnswered)} answered</small>}
+        {body.declaredAnswered != null && <small>{t('common.answered', { n: formatNumber(body.declaredAnswered) })}</small>}
       </span>
       <span className="n">
         {formatNumber(body.filedRequests)}
-        <small>{formatNumber(body.filedAnswered)} answered</small>
+        <small>{t('common.answered', { n: formatNumber(body.filedAnswered) })}</small>
       </span>
       <span className="ck">
-        <span className={`chip c-${body.status}`}>{STATUS_LABELS[body.status]}</span>
+        <span className={`chip c-${body.status}`}>{t(`status.${body.status}`)}</span>
       </span>
     </button>
   );

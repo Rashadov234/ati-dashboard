@@ -70,15 +70,19 @@ ati-dashboard/
 └── src/
     ├── main.jsx               Entry point: loads global styles and mounts <App />
     ├── App.jsx                Picks the page from the URL; state shared between sections
-    ├── pages.js               The four sub-pages: path, title, card text and colour
-    ├── router.jsx             Tiny router: usePathname(), navigate(), <Link>
+    ├── pages.js               The four sub-pages: path, text key and colour
+    ├── router.jsx             Tiny router: /en/… and /ar/… URLs, navigate(), <Link>
+    ├── i18n/
+    │   ├── en.json            All English interface text
+    │   ├── ar.json            The same keys in Arabic
+    │   └── i18n.js            useT(), useLocale(), date formatting, language settings
     ├── styles/
     │   └── global.css         Monaqasa theme tokens (colours, light/dark) and shared classes
     ├── data/
     │   ├── useAtiData.js      Loads public/ati-data.json
     │   ├── normalizeData.js   Turns the file's short keys into descriptive names
     │   ├── DashboardDataContext.js  Makes the data available to every section
-    │   ├── reference.json     Fixed lists: statuses, request routes, body types, source details
+    │   ├── reference.json     Fixed lists: statuses, request routes (colours), body types (name keywords), source links
     │   ├── constants.js       Reads reference.json and exports it under clear names
     │   └── figures.js         Works out every total and percentage the pages show
     ├── hooks/
@@ -123,13 +127,29 @@ ati-dashboard/
 The design follows <https://experts-register.vercel.app/en/>: a home page that tells the story, and
 sub-pages for looking things up, opened from the cards in the home page header.
 
-| URL                | Page                       | Section shown                     |
-| ------------------ | -------------------------- | --------------------------------- |
-| `/`                | Home                       | Sieve, Envelopes, Scale, Letters  |
-| `/bodies`          | Find a body                | Ledger                            |
-| `/gaps`            | Biggest gaps               | Gaps                              |
-| `/asked-by-others` | Asked by others            | AskedByOthers                     |
-| `/no-file`         | No file at the Commission  | NoFile                            |
+Every page exists in English (`/en/…`) and Arabic (`/ar/…`). The language link in the navy strip
+at the top opens the same page in the other language. Old links without a language (`/`, `/gaps`)
+open the English page.
+
+| URL (after `/en` or `/ar`) | Page                       | Section shown                     |
+| -------------------------- | -------------------------- | --------------------------------- |
+| `/`                        | Home                       | Sieve, Envelopes, Scale, Letters  |
+| `/bodies`                  | Find a body                | Ledger                            |
+| `/gaps`                    | Biggest gaps               | Gaps                              |
+| `/asked-by-others`         | Asked by others            | AskedByOthers                     |
+| `/no-file`                 | No file at the Commission  | NoFile                            |
+
+### Languages
+
+All interface text is in `src/i18n/en.json` and `src/i18n/ar.json`, under the same keys.
+Components get it with `const t = useT()`, then `t('gaps.title')`, or with figures:
+`t('ledger.showing', { count, total })` fills in `{count}` and `{total}`. To change a sentence,
+edit it in both files; to add one, add the same key to both. Body names stay in Arabic in both
+languages, as in the data. Numbers use Western digits (1,480) in both.
+
+Arabic pages read right to left (`dir="rtl"` on the page). Most styles use `start`/`end`, so they
+flip on their own; the few exceptions are at the end of `src/styles/global.css`. The tile field is
+mirrored so tiles fill from the right; the two canvas animations keep their left-to-right drawing.
 
 ### How it fits together
 
@@ -151,9 +171,10 @@ logos, at the positions given by each body's `l` (logo index).
 
 No numbers are typed into the components. Every count, total and percentage on the pages is worked
 out from the data file in `src/data/figures.js` (available as `data.figures`), so replacing the
-data file updates all the text. Labels and fixed lists (statuses, the four request routes, body types
-and their Arabic name keywords, and the source names, links and year) live in
-`src/data/reference.json`. The register date shown in the footer comes from the data file.
+data file updates all the text. Fixed lists (statuses, the four request routes and their colours,
+body types and their Arabic name keywords, and the source links and year) live in
+`src/data/reference.json`; their names in each language are in `src/i18n`. The register date
+shown in the footer comes from the data file.
 
 ---
 

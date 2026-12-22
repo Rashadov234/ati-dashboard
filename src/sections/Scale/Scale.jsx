@@ -3,6 +3,7 @@ import { Section } from '../../components/Section.jsx';
 import { ToggleGroup } from '../../components/ToggleGroup.jsx';
 import { useDashboardData } from '../../data/DashboardDataContext.js';
 import { useCountUp } from '../../hooks/useCountUp.js';
+import { useT } from '../../i18n/i18n.js';
 import { useInViewOnce } from '../../hooks/useInViewOnce.js';
 import { formatNumber } from '../../utils/format.js';
 import { AnswersDontAddUp } from './AnswersDontAddUp.jsx';
@@ -13,19 +14,20 @@ import './Scale.css';
  * also wrote to.
  *
  * @param c  data.figures.compared
+ * @param t  the translate function from useT()
  */
-function scaleModes(c) {
+function scaleModes(c, t) {
   const n = formatNumber;
   return {
     requests: {
       declared: c.theirRequests,
       gherbal: c.ourRequests,
-      note: `They say they received ${n(c.theirRequests)} requests in total. Gherbal alone sent them ${n(c.ourRequests)} — so ${c.ourShareOfTheirRequests}% of all the requests they report came from Gherbal.`,
+      note: t('scale.noteRequests', { their: n(c.theirRequests), ours: n(c.ourRequests), pct: c.ourShareOfTheirRequests }),
     },
     answers: {
       declared: c.theirAnswered,
       gherbal: c.ourAnswered,
-      note: `They say they answered ${n(c.theirAnswered)} requests. Yet Gherbal got answers to only ${n(c.ourAnswered)} of the ${n(c.ourRequests)} it sent — so the gap grows wider.`,
+      note: t('scale.noteAnswers', { their: n(c.theirAnswered), ours: n(c.ourAnswered), sent: n(c.ourRequests) }),
     },
   };
 }
@@ -33,10 +35,7 @@ function scaleModes(c) {
 /** Empty pans while the data loads. */
 const EMPTY_MODE = { declared: 0, gherbal: 0, note: '' };
 
-const MODE_OPTIONS = [
-  { value: 'requests', label: 'Requests' },
-  { value: 'answers', label: 'Answers' },
-];
+const MODES = ['requests', 'answers']; // labels: scale.requests / scale.answers
 
 const MAX_TILT_DEGREES = 14;
 const DIFFERENCE_PER_DEGREE = 120; // a 120-request difference tilts the beam one degree
@@ -47,12 +46,13 @@ const RING_CIRCUMFERENCE = 226.2; // 2π × 36, the ring radius
 export function Scale() {
   const data = useDashboardData();
   const compared = data?.figures.compared;
+  const t = useT();
   const [mode, setMode] = useState('requests');
   const [hasBeenToggled, setHasBeenToggled] = useState(false);
   const sectionRef = useRef(null);
   const hasEntered = useInViewOnce(sectionRef, 0.35);
 
-  const { declared, gherbal, note } = compared ? scaleModes(compared)[mode] : EMPTY_MODE;
+  const { declared, gherbal, note } = compared ? scaleModes(compared, t)[mode] : EMPTY_MODE;
   const tilt = Math.max(-MAX_TILT_DEGREES, Math.min(MAX_TILT_DEGREES, (gherbal - declared) / DIFFERENCE_PER_DEGREE));
 
   const shownDeclared = useCountUp(declared);
@@ -76,14 +76,18 @@ export function Scale() {
     <Section
       id="scale"
       sectionRef={sectionRef}
-      title="What they say vs. what we recorded"
-      subtitle={`The ${n(compared?.bodies)} bodies that gave the Commission a number and that Gherbal also sent requests to. Both sides of the scale cover exactly the same bodies.`}
+      title={t('scale.title')}
+      subtitle={t('scale.subtitle', { bodies: n(compared?.bodies) })}
     >
-      <ToggleGroup options={MODE_OPTIONS} value={mode} onChange={changeMode} />
+      <ToggleGroup
+        options={MODES.map((value) => ({ value, label: t(`scale.${value}`) }))}
+        value={mode}
+        onChange={changeMode}
+      />
 
       <div className="scale-grid">
         <div className="card scale">
-          <svg viewBox="0 0 600 330" role="img" aria-label="Balance scale comparing what the bodies reported with Gherbal’s records">
+          <svg viewBox="0 0 600 330" role="img" aria-label={t('scale.svgLabel')}>
             {/* Stand */}
             <rect x="292" y="70" width="16" height="230" rx="6" fill="var(--line-strong)" />
             <rect x="220" y="296" width="160" height="16" rx="8" fill="var(--navy)" />
@@ -101,7 +105,7 @@ export function Scale() {
                   {formatNumber(shownDeclared)}
                 </text>
                 <text x="90" y="254" textAnchor="middle" fontSize="13" fill="var(--muted)">
-                  As the bodies tell it
+                  {t('scale.theirPan')}
                 </text>
               </g>
 
@@ -113,7 +117,7 @@ export function Scale() {
                   {formatNumber(shownGherbal)}
                 </text>
                 <text x="510" y="254" textAnchor="middle" fontSize="13" fill="var(--muted)">
-                  As Gherbal's record has it
+                  {t('scale.ourPan')}
                 </text>
               </g>
             </g>
@@ -124,20 +128,20 @@ export function Scale() {
         </div>
 
         <div className="card rates">
-          <h3 style={{ fontSize: 17 }}>Answer rate, same {n(compared?.bodies)} bodies</h3>
+          <h3 style={{ fontSize: 17 }}>{t('scale.ratesTitle', { bodies: n(compared?.bodies) })}</h3>
           <RateRing
             label={compared ? `${compared.theirAnswerRate}%` : '—'}
             color="var(--theirs)"
             dashOffset={ringOffset(compared ? compared.theirAnswered / compared.theirRequests : 0)}
-            title="They say they answered"
-            detail={`${n(compared?.theirAnswered)} of ${n(compared?.theirRequests)} requests`}
+            title={t('scale.theirRateTitle')}
+            detail={t('scale.theirRateDetail', { answered: n(compared?.theirAnswered), requests: n(compared?.theirRequests) })}
           />
           <RateRing
             label={compared ? `${compared.ourAnswerRate}%` : '—'}
             color="var(--accent)"
             dashOffset={ringOffset(compared ? compared.ourAnswered / compared.ourRequests : 0)}
-            title="Gherbal actually got answers"
-            detail={`${n(compared?.ourAnswered)} of ${n(compared?.ourRequests)} requests, fully or partly answered`}
+            title={t('scale.ourRateTitle')}
+            detail={t('scale.ourRateDetail', { answered: n(compared?.ourAnswered), requests: n(compared?.ourRequests) })}
           />
         </div>
       </div>

@@ -5,19 +5,18 @@ import { DECLARED_STATUSES } from '../../data/constants.js';
  * body falls into the first group whose `includes` test it passes.
  */
 export const ENVELOPE_VIEWS = {
-  all: [{ key: 'all', label: 'All bodies Gherbal wrote to', color: 'var(--accent)', includes: () => true }],
+  all: [{ key: 'all', color: 'var(--accent)', includes: () => true }],
   said: [
-    { key: 'declared', label: 'Gave a number', color: 'var(--accent)', includes: (b) => DECLARED_STATUSES.includes(b.status) },
-    { key: 'nothing', label: 'Reported nothing', color: 'var(--silent)', includes: (b) => b.status === 'none' },
-    { key: 'nofile', label: 'No file at the Commission', color: 'var(--nofile)', includes: (b) => b.status === 'nofile' },
+    { key: 'declared', color: 'var(--accent)', includes: (b) => DECLARED_STATUSES.includes(b.status) },
+    { key: 'nothing', color: 'var(--silent)', includes: (b) => b.status === 'none' },
+    { key: 'nofile', color: 'var(--nofile)', includes: (b) => b.status === 'nofile' },
   ],
   split: [
-    { key: 'under', label: 'Reported fewer than we sent', color: 'var(--silent)', includes: (b) => b.status === 'under' },
-    { key: 'over', label: 'Reported more than we sent', color: 'var(--purple)', includes: (b) => b.status === 'over' },
-    { key: 'agree', label: 'Numbers match', color: 'var(--green)', includes: (b) => b.status === 'agree' },
+    { key: 'under', color: 'var(--silent)', includes: (b) => b.status === 'under' },
+    { key: 'over', color: 'var(--purple)', includes: (b) => b.status === 'over' },
+    { key: 'agree', color: 'var(--green)', includes: (b) => b.status === 'agree' },
     {
       key: 'rest',
-      label: 'Reported nothing / no file',
       color: 'var(--faint)',
       includes: (b) => b.status === 'none' || b.status === 'nofile',
     },

@@ -1,11 +1,12 @@
 /**
  * Kinds of body among those asked only by others. The data has no type
  * field, so the kind is read from keywords in each body's Arabic name.
- * The kinds and their keywords live in src/data/reference.json.
+ * The kinds and their keywords live in src/data/reference.json; their names
+ * in each language in src/i18n (bodyType.<key>.plural / .singular).
  */
 import reference from '../../data/reference.json';
 
-/** [{ key, label, singular, nameKeywords }], in matching order. */
+/** [{ key, nameKeywords }], in matching order. */
 export const BODY_TYPES = reference.bodyTypes;
 
 /**

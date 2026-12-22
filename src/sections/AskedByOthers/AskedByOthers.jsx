@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Section } from '../../components/Section.jsx';
 import { useDashboardData } from '../../data/DashboardDataContext.js';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
+import { useT } from '../../i18n/i18n.js';
 import { formatNumber, percent } from '../../utils/format.js';
 import { normalizeForSearch } from '../../utils/search.js';
 import { BODY_TYPES, bodyTypeOf } from './bodyTypes.js';
@@ -18,6 +19,7 @@ const ROW_STAGGER_MS = 30;
  */
 export function AskedByOthers() {
   const data = useDashboardData();
+  const t = useT();
   const [selectedType, setSelectedType] = useState('all');
   const [showAll, setShowAll] = useState(false);
   const [search, setSearch] = useState('');
@@ -58,35 +60,37 @@ export function AskedByOthers() {
   return (
     <Section
       id="others"
-      title="Asked by others, never by us"
-      subtitle={`${formatNumber(data?.figures.others.bodies)} bodies told the Commission they received ${formatNumber(data?.figures.others.requests)} requests, none of them from Gherbal — so they came from others, such as journalists, researchers, citizens and associations. We have no numbers of our own to compare, so these are shown as reported. Choose a type of body to see who was asked, and how often.`}
+      title={t('others.title')}
+      subtitle={t('others.subtitle', {
+        bodies: formatNumber(data?.figures.others.bodies),
+        requests: formatNumber(data?.figures.others.requests),
+      })}
     >
       {data && (
         <div className="otop">
           <div className="card ostat">
-            <b>{TOP_BODIES} bodies</b>
+            <b>{t('others.topBodies', { count: TOP_BODIES })}</b>
             <span>
-              account for {formatNumber(topRequests)} of the {formatNumber(totalRequests)} requests —{' '}
-              {percent(topRequests, totalRequests)}%
+              {t('others.topShare', {
+                top: formatNumber(topRequests),
+                total: formatNumber(totalRequests),
+                pct: percent(topRequests, totalRequests),
+              })}
             </span>
           </div>
           <div className="card ostat">
-            <b>
-              {formatNumber(municipalities.bodyCount)} of {formatNumber(bodies.length)}
-            </b>
-            <span>are municipalities, together reporting only {formatNumber(municipalities.requests)} requests</span>
+            <b>{t('others.countOf', { count: formatNumber(municipalities.bodyCount), total: formatNumber(bodies.length) })}</b>
+            <span>{t('others.munText', { requests: formatNumber(municipalities.requests) })}</span>
           </div>
           <div className="card ostat">
-            <b>
-              {formatNumber(fullyAnsweredCount)} of {formatNumber(bodies.length)}
-            </b>
-            <span>say they answered every single request</span>
+            <b>{t('others.countOf', { count: formatNumber(fullyAnsweredCount), total: formatNumber(bodies.length) })}</b>
+            <span>{t('others.fullText')}</span>
           </div>
         </div>
       )}
 
       <div className="card obox">
-        <h3 style={{ fontSize: 17, marginBottom: 10 }}>Pick a type of body</h3>
+        <h3 style={{ fontSize: 17, marginBottom: 10 }}>{t('others.pickType')}</h3>
 
         {data && (
           <>
@@ -114,7 +118,11 @@ export function AskedByOthers() {
 
 /** One button per kind of body, plus "All bodies". */
 function TypeButtons({ typeTotals, allTotals, selectedType, onSelect }) {
-  const options = [{ key: 'all', label: 'All bodies', ...allTotals }, ...typeTotals];
+  const t = useT();
+  const options = [
+    { key: 'all', label: t('others.allBodies'), ...allTotals },
+    ...typeTotals.map((type) => ({ ...type, label: t(`bodyType.${type.key}.plural`) })),
+  ];
 
   return (
     <div className="otypes">
@@ -127,7 +135,7 @@ function TypeButtons({ typeTotals, allTotals, selectedType, onSelect }) {
         >
           <b>{type.label}</b>
           <span>
-            {type.bodyCount} {type.bodyCount === 1 ? 'body' : 'bodies'} · {formatNumber(type.requests)} requests
+            {t('others.typeCount', { count: type.bodyCount, requests: formatNumber(type.requests) })}
           </span>
         </button>
       ))}
@@ -135,15 +143,13 @@ function TypeButtons({ typeTotals, allTotals, selectedType, onSelect }) {
   );
 }
 
-/** Singular name of each kind of body, shown under each body's name. */
-const TYPE_NAME = Object.fromEntries(BODY_TYPES.map((type) => [type.key, type.singular]));
-
 /**
  * Ranked table of bodies: requests received (number + bar) and how many of
  * them each body says it answered. All figures are as the bodies reported them.
  */
 function BodyList({ bodies, search, onSearchChange, showAll, onToggleShowAll }) {
   const reducedMotion = usePrefersReducedMotion();
+  const t = useT();
   // Bars are scaled to the largest body of the selected type, so they don't jump while typing.
   const largest = bodies[0]?.requests || 1;
 
@@ -155,46 +161,42 @@ function BodyList({ bodies, search, onSearchChange, showAll, onToggleShowAll }) 
 
   return (
     <>
-      <p className="otable-note">
-        All figures are as each body reported them to the Commission: how many requests it received, how many it says it
-        answered, and that as a percentage. Gherbal sent none of these requests, so there is nothing of ours to compare them
-        with.
-      </p>
+      <p className="otable-note">{t('others.tableNote')}</p>
 
       <div className="osearch">
         <input
           type="search"
-          placeholder="Search by body name…"
-          aria-label="Search bodies by name"
+          placeholder={t('common.searchByName')}
+          aria-label={t('common.searchByNameLabel')}
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
         />
         {isSearching && (
           <span className="osearch-count">
             {matches.length === 0
-              ? 'No body matches'
-              : `${matches.length} of ${bodies.length} ${bodies.length === 1 ? 'body' : 'bodies'} match`}
+              ? t('others.noMatch')
+              : t('others.matchCount', { matched: matches.length, count: bodies.length })}
           </span>
         )}
       </div>
 
-      <div className="olist" role="table" aria-label="Bodies asked only by others">
+      <div className="olist" role="table" aria-label={t('others.tableLabel')}>
         <div className="orow ohead" role="row">
           <span className="rk" role="columnheader">
             #
           </span>
-          <span role="columnheader">Body</span>
-          <span role="columnheader">Requests received</span>
+          <span role="columnheader">{t('common.body')}</span>
+          <span role="columnheader">{t('others.colReceived')}</span>
           <span className="oanswered" role="columnheader">
-            Says it answered
+            {t('others.colAnswered')}
           </span>
           <span className="orate" role="columnheader">
-            Answer rate
+            {t('others.colRate')}
           </span>
         </div>
 
         {isSearching && matches.length === 0 && (
-          <p className="oempty">No body name matches “{search.trim()}”. Try fewer letters, or pick “All bodies” above.</p>
+          <p className="oempty">{t('others.empty', { query: search.trim() })}</p>
         )}
 
         {shown.map((body, index) => {
@@ -211,12 +213,12 @@ function BodyList({ bodies, search, onSearchChange, showAll, onToggleShowAll }) 
               </span>
               <span className="onm" role="cell">
                 <b className="ar">{body.name}</b>
-                <small>{TYPE_NAME[body.type]}</small>
+                <small>{t(`bodyType.${body.type}.singular`)}</small>
               </span>
               <span className="otrack" role="cell">
                 <em>
                   {formatNumber(body.requests)}
-                  <small className="omob"> received</small>
+                  <small className="omob">{t('others.received')}</small>
                 </em>
                 <span className="obar">
                   <i style={{ width: `${Math.max(1, (body.requests / largest) * 100)}%` }} />
@@ -224,7 +226,7 @@ function BodyList({ bodies, search, onSearchChange, showAll, onToggleShowAll }) 
               </span>
               <span className="oanswered" role="cell">
                 {formatNumber(body.answered)}
-                <small className="omob"> answered</small>
+                <small className="omob">{t('others.answered')}</small>
               </span>
               <span className="orate" role="cell">
                 <span className={answeredAll ? 'chip c-agree' : 'chip c-nofile'}>{percent(body.answered, body.requests)}%</span>
@@ -240,7 +242,7 @@ function BodyList({ bodies, search, onSearchChange, showAll, onToggleShowAll }) 
         style={{ display: !isSearching && bodies.length > ROWS_BEFORE_SHOW_ALL ? undefined : 'none' }}
         onClick={onToggleShowAll}
       >
-        {showAll ? 'Show fewer' : `Show all ${bodies.length}`}
+        {showAll ? t('others.showFewer') : t('others.showAll', { count: bodies.length })}
       </button>
     </>
   );

@@ -5,14 +5,15 @@ import { useDashboardData } from '../../data/DashboardDataContext.js';
 import { useCountUp } from '../../hooks/useCountUp.js';
 import { useInViewOnce } from '../../hooks/useInViewOnce.js';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.js';
+import { useT } from '../../i18n/i18n.js';
 import { formatNumber, percent } from '../../utils/format.js';
 import { LettersAnimation } from './LettersAnimation.js';
 import { MAILBOXES, buildLetters, countLettersPerBox, viewNote } from './mailboxes.js';
 import './Letters.css';
 
-const VIEW_OPTIONS = [
-  { value: 'post', label: 'Sort by what the body reported' },
-  { value: 'door', label: 'Sort by how the request was sent' },
+const VIEWS = [
+  { value: 'post', labelKey: 'letters.viewPost' },
+  { value: 'door', labelKey: 'letters.viewDoor' },
 ];
 
 /**
@@ -21,6 +22,7 @@ const VIEW_OPTIONS = [
  */
 export function Letters() {
   const data = useDashboardData();
+  const t = useT();
   const reducedMotion = usePrefersReducedMotion();
   const sectionRef = useRef(null);
   const canvasRef = useRef(null);
@@ -72,13 +74,17 @@ export function Letters() {
     <Section
       id="letters"
       sectionRef={sectionRef}
-      title={`Where our ${formatNumber(data?.figures.requestsAll)} requests went`}
-      subtitle="Every request Gherbal sent, one envelope each. First see what the receiving body told the Commission about them, then see how each request was sent."
+      title={t('letters.title', { requests: formatNumber(data?.figures.requestsAll) })}
+      subtitle={t('letters.subtitle')}
     >
-      <ToggleGroup options={VIEW_OPTIONS} value={view} onChange={setView} />
+      <ToggleGroup
+        options={VIEWS.map((option) => ({ value: option.value, label: t(option.labelKey) }))}
+        value={view}
+        onChange={setView}
+      />
 
       <div className="card mail">
-        <canvas ref={canvasRef} aria-label="Animated envelopes flowing into mailboxes" />
+        <canvas ref={canvasRef} aria-label={t('letters.canvasLabel')} />
         <div className="boxes" style={{ gridTemplateColumns: hasStarted ? `repeat(${boxes.length},minmax(0,1fr))` : undefined }}>
           {hasStarted &&
             boxes.map((box) => (
@@ -88,19 +94,20 @@ export function Letters() {
         </div>
       </div>
 
-      <p className="note">{hasStarted ? viewNote(view, data.figures) : ''}</p>
+      <p className="note">{hasStarted ? viewNote(view, data.figures, t) : ''}</p>
     </Section>
   );
 }
 
 function Mailbox({ box, count, total }) {
   const shownCount = useCountUp(count, 0);
+  const t = useT();
 
   return (
     <div className="bx" style={{ borderTop: `3px solid ${box.color}` }}>
       <b>{formatNumber(shownCount)}</b>
       <span>
-        {box.label} · {percent(count, total)}%
+        {t(box.labelKey)} · {percent(count, total)}%
       </span>
     </div>
   );

@@ -4,6 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
+    <script>
+      // Arabic pages (/ar/…) read right to left from the very first paint; the app keeps this in step afterwards.
+      if (location.pathname.split("/")[1] === "ar") {
+        document.documentElement.lang = "ar";
+        document.documentElement.dir = "rtl";
+      }
+    </script>
     <title>What the administrations told the Commission</title>
     <meta
       name="description"

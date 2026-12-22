@@ -1,38 +1,37 @@
 /**
  * The sub-pages, in the order their cards appear in the home page header.
+ * Titles and descriptions are in src/i18n (pages.<key>.title / .description).
  *
- *   path         URL of the page
- *   title        card title, breadcrumb and browser-tab title
- *   description  one line under the card title, built from the data file's stats
+ *   path         URL of the page, after the language (/en/bodies, /ar/bodies)
+ *   key          its key in the language files
+ *   descriptionVars(stats)  the figures its description needs, from the data file's stats
  *   strip        colour of the card's top edge
  */
-export const SITE_TITLE = 'What the administrations told the Commission';
-
 const n = (value) => value.toLocaleString('en');
 
 export const SUB_PAGES = [
   {
     path: '/bodies',
-    title: 'Find a body',
-    description: (s) => `Search all ${n(s.bodiesAll)} bodies we sent requests to`,
+    key: 'bodies',
+    descriptionVars: (s) => ({ bodies: n(s.bodiesAll) }),
     strip: 'var(--accent)',
   },
   {
     path: '/gaps',
-    title: 'Biggest gaps',
-    description: () => 'Where reports fall furthest below what we sent',
+    key: 'gaps',
+    descriptionVars: () => ({}),
     strip: 'var(--silent)',
   },
   {
     path: '/asked-by-others',
-    title: 'Asked by others',
-    description: (s) => `${n(s.othersCount)} bodies, ${n(s.othersRequests)} requests, none of them from us`,
+    key: 'others',
+    descriptionVars: (s) => ({ bodies: n(s.othersCount), requests: n(s.othersRequests) }),
     strip: 'var(--purple)',
   },
   {
     path: '/no-file',
-    title: 'No file at the Commission',
-    description: (s) => `${n(s.nofile)} bodies the Commission has no record of`,
+    key: 'nofile',
+    descriptionVars: (s) => ({ bodies: n(s.nofile) }),
     strip: 'var(--nofile)',
   },
 ];
